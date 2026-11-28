@@ -1,59 +1,97 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Pengaduan Masyarakat
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi pengaduan masyarakat berbasis web: warga mengirim laporan, admin memverifikasi dan menugaskan petugas, petugas menanggapi dan mengubah status, semua pihak menerima notifikasi in-app.
 
-## About Laravel
+Dibangun di atas Laravel 12 + Inertia 2 + React 18. Tidak ada REST API terpisah; halaman React menerima data langsung dari controller Laravel.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Layer | Teknologi |
+|---|---|
+| Backend | PHP 8.2, Laravel 12, Eloquent, session auth (Breeze) |
+| Frontend | React 18, Inertia 2, Vite 7, Tailwind CSS 3, Headless UI, Recharts, lucide-react |
+| Database | MySQL 8 (SQLite didukung untuk test) |
+| Deploy | Apache + PHP image (`Dockerfile`), `render.yaml` |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fitur
 
-## Learning Laravel
+- Registrasi/login/reset password; role `admin`, `petugas`, `masyarakat`.
+- Masyarakat: buat pengaduan (kategori, lokasi, foto), lihat status, kirim tanggapan + lampiran (JPG/PNG/PDF).
+- Admin: verifikasi & tugaskan petugas, ubah status, kelola pengguna, laporan + grafik, daftar publik.
+- Petugas: melihat pengaduan yang ditugaskan atau belum ditangani, menanggapi, mengubah status.
+- Notifikasi in-app untuk pengaduan baru, tanggapan baru, dan perubahan status.
+- Profil: ubah data, avatar, password, hapus akun (dengan konfirmasi password).
+- Halaman publik: statistik ringkas + daftar pengaduan (tanpa data pribadi pelapor).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Alur status
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+`menunggu` → (verifikasi admin + petugas) `diproses` → `selesai`
+`menunggu`/`diproses` → `ditolak`
 
-## Laravel Sponsors
+Petugas dapat mengambil pengaduan `menunggu` yang belum ditugaskan; pengaduan otomatis tercatat atas nama petugas tersebut.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Setup lokal (XAMPP)
 
-### Premium Partners
+Prasyarat: PHP 8.2+, Composer, Node.js 20.19+ (Vite 7), MySQL/MariaDB.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# buat database `pengaduan_masyarakat`, sesuaikan DB_* di .env
+php artisan migrate --seed
+php artisan storage:link
+npm install
+npm run build        # atau `npm run dev` saat development
+php artisan serve
+```
 
-## Contributing
+Seeder membuat akun contoh (`admin@pengaduan.id`, `petugas1@pengaduan.id`, `budi@gmail.com`) dengan password `password`. **Jangan jalankan seeder di produksi.**
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Perintah
 
-## Code of Conduct
+```bash
+php artisan test          # PHPUnit (SQLite in-memory)
+npm run build             # build frontend
+php artisan migrate       # migrasi database
+php artisan storage:link  # link storage/app/public -> public/storage
+composer dev              # server + queue + log + vite (lihat composer.json)
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Struktur
 
-## Security Vulnerabilities
+```
+app/Http/Controllers      controller per domain (Pengaduan, Tanggapan, Dashboard, Admin, Auth)
+app/Http/Middleware       HandleInertiaRequests, RoleMiddleware (`role:admin,petugas`)
+app/Models                User, Pengaduan, Tanggapan, Notifikasi
+app/Policies              PengaduanPolicy (view, manage)
+resources/js/Pages        halaman Inertia (React)
+resources/js/Components   komponen UI + komponen pengaduan
+resources/js/Layouts      AppLayout (layout utama), GuestLayout (auth)
+routes/web.php            route web + middleware role
+database/migrations       skema + index + stored procedure (MySQL-only)
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Docker / Render
 
-## License
+`Dockerfile` memasang PHP 8.2 + Apache + Node 20, lalu `docker/start.sh` menjalankan `storage:link`, cache, dan `migrate --force`. Render membaca `render.yaml` (`dockerfilePath: ./Dockerfile`).
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Variabel yang wajib diisi di Render: `APP_KEY`, `APP_URL`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`. Tidak ada user default yang dibuat otomatis; buat admin secara eksplisit.
+
+## Testing
+
+Test berjalan di SQLite in-memory (`phpunit.xml`). Migrasi stored procedure otomatis dilewati pada driver non-MySQL.
+
+```bash
+php artisan test
+```
+
+## Known issues / batasan
+
+- Upload foto/lampiran memakai disk `public` lokal. Pada platform dengan filesystem ephemeral (Render), file hilang saat redeploy — gunakan S3/persistent disk untuk produksi.
+- Detail pengaduan (`/pengaduan/{id}`) hanya untuk user login; daftar publik menampilkan kartu tanpa detail.
+- Verifikasi email belum di-enforce pada route.
+- Kolom `users.address` dan `pengaduans.rating` belum dipakai UI.
+- `trustProxies('*')` diperlukan untuk Render; batasi bila di-deploy di balik proxy tetap.
+- Stored procedure `sp_*` tersedia di MySQL tetapi belum dipanggil dari aplikasi.
+- Dependency `laravel/sanctum` dan `laravel/sail` belum dipakai.

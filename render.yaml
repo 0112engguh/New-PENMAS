@@ -14,7 +14,5 @@ services:
         value: mysql
       - key: SESSION_DRIVER
         value: database
-      - key: FILESYSTEM_DISK
-        value: supabase
       - key: LOG_CHANNEL
         value: stderr

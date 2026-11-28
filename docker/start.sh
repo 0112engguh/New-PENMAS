@@ -10,11 +10,7 @@ php artisan view:cache
 
 php artisan migrate --force
 
-USER_COUNT=$(php artisan tinker --execute="echo \App\Models\User::count();" 2>/dev/null | tail -1)
-if [ "$USER_COUNT" = "0" ]; then
-    echo "▶ Running seeders..."
-    php artisan db:seed --force
-fi
+echo "▶ No default users are seeded. Create an admin explicitly (e.g. php artisan db:seed or a one-off command)."
 
 echo "▶ Starting Apache..."
 apache2-foreground
