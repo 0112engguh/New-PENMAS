@@ -6,6 +6,10 @@ use Illuminate\Support\Facades\DB;
 return new class extends Migration {
     public function up(): void
     {
+        if (DB::connection()->getDriverName() !== 'mysql') {
+            return;
+        }
+
         DB::unprepared("
             DROP PROCEDURE IF EXISTS sp_summary_pengaduan;
             CREATE PROCEDURE sp_summary_pengaduan(
@@ -74,6 +78,10 @@ return new class extends Migration {
 
     public function down(): void
     {
+        if (DB::connection()->getDriverName() !== 'mysql') {
+            return;
+        }
+
         DB::unprepared("DROP PROCEDURE IF EXISTS sp_summary_pengaduan");
         DB::unprepared("DROP PROCEDURE IF EXISTS sp_pengaduan_petugas");
         DB::unprepared("DROP PROCEDURE IF EXISTS sp_update_status_pengaduan");
