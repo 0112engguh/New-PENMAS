@@ -7,11 +7,15 @@ use Inertia\Inertia;
 use App\Models\Pengaduan;
 use App\Models\Notifikasi;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 class PengaduanController extends Controller
 {
+    use AuthorizesRequests;
+
     public function index(Request $request)
     {
         $user = auth()->user();
@@ -68,16 +72,26 @@ class PengaduanController extends Controller
             $fotoPath = $request->file('foto')->store('pengaduan', 'public');
         }
 
-        $pengaduan = Pengaduan::create([
-            'kode_aduan'       => Pengaduan::generateKode(),
-            'user_id'          => auth()->id(),
-            'judul'            => $request->judul,
-            'kategori'         => $request->kategori,
-            'isi_laporan'      => $request->isi_laporan,
-            'lokasi'           => $request->lokasi,
-            'foto'             => $fotoPath,
-            'tanggal_pengaduan'=> now(),
-        ]);
+        $pengaduan = null;
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            try {
+                $pengaduan = Pengaduan::create([
+                    'kode_aduan'       => Pengaduan::generateKode($attempt),
+                    'user_id'          => auth()->id(),
+                    'judul'            => $request->judul,
+                    'kategori'         => $request->kategori,
+                    'isi_laporan'      => $request->isi_laporan,
+                    'lokasi'           => $request->lokasi,
+                    'foto'             => $fotoPath,
+                    'tanggal_pengaduan'=> now(),
+                ]);
+                break;
+            } catch (UniqueConstraintViolationException $e) {
+                if ($attempt === 2) {
+                    throw $e;
+                }
+            }
+        }
 
         $admins = User::where('role', 'admin')->get();
         foreach ($admins as $admin) {
@@ -95,6 +109,8 @@ class PengaduanController extends Controller
 
     public function show(Pengaduan $pengaduan)
     {
+        $this->authorize('view', $pengaduan);
+
         $user = auth()->user();
 
         $pengaduan->load(['user', 'petugas', 'tanggapans.user']);
@@ -107,7 +123,6 @@ class PengaduanController extends Controller
         ]);
     }
 
-    use AuthorizesRequests;
     public function verifikasi(Request $request, Pengaduan $pengaduan)
     {
         $this->authorize('manage', $pengaduan);
@@ -116,7 +131,7 @@ class PengaduanController extends Controller
             'is_verified'   => 'required|boolean',
             'is_valid'      => 'required|boolean',
             'catatan_admin' => 'nullable|string',
-            'petugas_id'    => 'nullable|exists:users,id',
+            'petugas_id'    => ['nullable', Rule::exists('users', 'id')->where('role', 'petugas')],
         ]);
 
         $status = 'menunggu';
@@ -146,14 +161,21 @@ class PengaduanController extends Controller
 
     public function updateStatus(Request $request, Pengaduan $pengaduan)
     {
+        $this->authorize('manage', $pengaduan);
+
         $request->validate(['status' => 'required|in:diproses,selesai,ditolak']);
 
-        $pengaduan->update(['status' => $request->status]);
+        $data = ['status' => $request->status];
+        if (auth()->user()->isPetugas() && $pengaduan->petugas_id === null) {
+            $data['petugas_id'] = auth()->id();
+        }
+        $pengaduan->update($data);
 
         Notifikasi::create([
             'user_id' => $pengaduan->user_id,
             'judul'   => 'Pengaduan Diperbarui',
             'pesan'   => "Status pengaduan Anda ({$pengaduan->kode_aduan}) sekarang: {$request->status}.",
+            'link'    => route('pengaduan.show', $pengaduan->id),
         ]);
 
         return back()->with('success', 'Status berhasil diperbarui.');
@@ -161,11 +183,6 @@ class PengaduanController extends Controller
 
     public function laporan(Request $request)
     {
-        $user = auth()->user();
-        if (!$user->isAdmin() && !$user->isPetugas() && $pengaduan->user_id !== $user->id) {
-            abort(403, 'Akses ditolak.');
-        }
-
         $query = Pengaduan::with('user');
 
         if ($request->bulan) $query->whereMonth('created_at', $request->bulan);
@@ -176,6 +193,7 @@ class PengaduanController extends Controller
             'pengaduans'   => $query->get(),
             'summary'      => [
                 'total'    => $query->count(),
+                'menunggu' => (clone $query)->where('status', 'menunggu')->count(),
                 'selesai'  => (clone $query)->where('status', 'selesai')->count(),
                 'ditolak'  => (clone $query)->where('status', 'ditolak')->count(),
                 'diproses' => (clone $query)->where('status', 'diproses')->count(),
@@ -187,10 +205,12 @@ class PengaduanController extends Controller
 
     public function publik(Request $request)
     {
-        $pengaduans = Pengaduan::with('user')
-            ->when($request->search, fn($q) =>
-                $q->where('judul', 'like', "%{$request->search}%")->orWhere('kode_aduan', 'like', "%{$request->search}%")
-            )
+        $pengaduans = Pengaduan::with(['user:id,name,avatar'])
+            ->select('id', 'kode_aduan', 'judul', 'kategori', 'status', 'foto', 'lokasi', 'tanggal_pengaduan', 'user_id', 'created_at')
+            ->when($request->search, fn($q) => $q->where(function ($sub) use ($request) {
+                $sub->where('judul', 'like', "%{$request->search}%")
+                    ->orWhere('kode_aduan', 'like', "%{$request->search}%");
+            }))
             ->when($request->status,   fn($q) => $q->where('status', $request->status))
             ->when($request->kategori, fn($q) => $q->where('kategori', $request->kategori))
             ->latest()

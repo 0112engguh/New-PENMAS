@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PengaduanController;
 use App\Http\Controllers\TanggapanController;
@@ -7,7 +8,25 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\ProfileController;
 
-Route::get('/', fn() => inertia('Welcome'))->name('home');
+Route::get('/', function () {
+    $total   = \App\Models\Pengaduan::count();
+    $selesai = \App\Models\Pengaduan::where('status', 'selesai')->count();
+
+    $stats = [
+        'total'          => $total,
+        'selesai'        => $selesai,
+        'total_pengguna' => \App\Models\User::where('role', 'masyarakat')->count(),
+        'respons'        => '<24 Jam',
+    ];
+
+    $recent = \App\Models\Pengaduan::with(['user:id,name,avatar'])
+        ->latest()
+        ->take(3)
+        ->get(['id', 'kode_aduan', 'judul', 'status', 'kategori', 'user_id']);
+
+    return inertia('Welcome', compact('stats', 'recent'));
+});
+
 Route::get('pengaduan/publik', [PengaduanController::class, 'publik'])
     ->name('pengaduan.publik');
 
@@ -39,7 +58,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::resource('users', UserController::class);
+        Route::resource('users', UserController::class)->except(['create', 'show', 'edit']);
         Route::get('laporan', [PengaduanController::class, 'laporan'])->name('laporan');
     });
 });

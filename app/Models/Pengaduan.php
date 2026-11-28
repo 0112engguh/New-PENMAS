@@ -38,11 +38,11 @@ class Pengaduan extends Model
         return $this->hasMany(Tanggapan::class);
     }
 
-    public static function generateKode(): string
+    public static function generateKode(int $offset = 0): string
     {
         $prefix = 'ADU';
         $year = date('Y');
-        $last = self::whereYear('created_at', $year)->count() + 1;
+        $last = (int) self::max('id') + 1 + $offset;
         return $prefix . $year . str_pad($last, 4, '0', STR_PAD_LEFT);
     }
 

@@ -6,13 +6,18 @@ use App\Models\Tanggapan;
 use App\Models\Notifikasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class TanggapanController extends Controller
 {
+    use AuthorizesRequests;
+
     public function store(Request $request, Pengaduan $pengaduan)
     {
+        $this->authorize('view', $pengaduan);
+
         $request->validate([
-            'tanggapan' => 'required|string|min:3',
+            'tanggapan' => 'required_without:lampiran|nullable|string|min:3',
             'lampiran'  => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ]);
 
@@ -27,7 +32,7 @@ class TanggapanController extends Controller
         Tanggapan::create([
             'pengaduan_id' => $pengaduan->id,
             'user_id'      => $user->id,
-            'tanggapan'    => $request->tanggapan,
+            'tanggapan'    => $request->tanggapan ?? '',
             'tipe'         => $user->role,
             'lampiran'     => $lampiranPath,
         ]);
@@ -46,6 +51,10 @@ class TanggapanController extends Controller
 
     public function destroy(Tanggapan $tanggapan)
     {
+        if ($tanggapan->user_id !== auth()->id() && !auth()->user()->isAdmin()) {
+            abort(403, 'Akses ditolak.');
+        }
+
         if ($tanggapan->lampiran) {
             Storage::disk('public')->delete($tanggapan->lampiran);
         }

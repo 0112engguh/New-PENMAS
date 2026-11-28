@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
@@ -35,7 +36,13 @@ class ProfileController extends Controller
             'nik'      => ['nullable','digits:16', Rule::unique('users','nik')->ignore($user->id)],
         ]);
 
+        $emailChanged = $request->email !== $user->email;
+
         $user->update($request->only('name','email','username','phone','nik'));
+
+        if ($emailChanged) {
+            $user->forceFill(['email_verified_at' => null])->save();
+        }
 
         return back()->with('success', 'Profil berhasil diperbarui');
     }
@@ -63,15 +70,33 @@ class ProfileController extends Controller
         $request->validate(['avatar' => 'required|image|mimes:jpg,jpeg,png|max:2048']);
 
         $user = auth()->user();
+        if ($user->avatar) {
+            Storage::disk('public')->delete($user->avatar);
+        }
         $path = $request->file('avatar')->store('avatars', 'public');
         $user->update(['avatar' => $path]);
 
         return back()->with('success', 'Foto profil berhasil diperbarui');
     }
 
-    public function destroy()
+    public function destroy(Request $request)
     {
+        $request->validate(['password' => 'required']);
+
         $user = auth()->user();
+
+        if (! Hash::check($request->password, $user->password)) {
+            return back()->withErrors(['password' => 'Password salah']);
+        }
+
+        if ($user->avatar) {
+            Storage::disk('public')->delete($user->avatar);
+        }
+        $user->pengaduans()->whereNotNull('foto')->pluck('foto')
+            ->each(fn ($foto) => Storage::disk('public')->delete($foto));
+        $user->tanggapans()->whereNotNull('lampiran')->pluck('lampiran')
+            ->each(fn ($lampiran) => Storage::disk('public')->delete($lampiran));
+
         auth()->logout();
         $user->delete();
         return redirect('/');

@@ -7,6 +7,7 @@ use Inertia\Inertia;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class UserController extends Controller     
@@ -56,6 +57,10 @@ class UserController extends Controller
             'role'   => 'required|in:admin,petugas,masyarakat',
         ]);
 
+        if ($user->isAdmin() && $request->role !== 'admin' && User::where('role', 'admin')->count() <= 1) {
+            return back()->with('error', 'Admin terakhir tidak dapat diturunkan rolenya.');
+        }
+
         $user->update($request->only('name', 'status', 'role'));
 
         return back()->with('success', 'Data pengguna berhasil diperbarui.');
@@ -63,6 +68,22 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'Anda tidak dapat menghapus akun sendiri.');
+        }
+
+        if ($user->isAdmin() && User::where('role', 'admin')->count() <= 1) {
+            return back()->with('error', 'Admin terakhir tidak dapat dihapus.');
+        }
+
+        if ($user->avatar) {
+            Storage::disk('public')->delete($user->avatar);
+        }
+        $user->pengaduans()->whereNotNull('foto')->pluck('foto')
+            ->each(fn ($foto) => Storage::disk('public')->delete($foto));
+        $user->tanggapans()->whereNotNull('lampiran')->pluck('lampiran')
+            ->each(fn ($lampiran) => Storage::disk('public')->delete($lampiran));
+
         $user->delete();
         return back()->with('success', 'Pengguna berhasil dihapus.');
     }

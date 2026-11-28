@@ -17,7 +17,10 @@ class PengaduanPolicy
     public function manage(User $user, Pengaduan $pengaduan): bool
     {
         return $user->isAdmin()
-            || ($user->isPetugas() && $pengaduan->petugas_id === $user->id);
+            || ($user->isPetugas() && (
+                $pengaduan->petugas_id === $user->id
+                || $pengaduan->petugas_id === null
+            ));
     }
 
     public function isAdmin(User $user): bool
