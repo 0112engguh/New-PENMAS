@@ -69,7 +69,7 @@ export default function Laporan({ pengaduans, summary }) {
                     <select
                         value={bulan}
                         onChange={e => setBulan(e.target.value)}
-                        className="px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16213E]"
                     >
                         <option value="">Semua Bulan</option>
                         {months.map((m, i) => (
@@ -79,7 +79,7 @@ export default function Laporan({ pengaduans, summary }) {
                     <select
                         value={tahun}
                         onChange={e => setTahun(e.target.value)}
-                        className="px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16213E]"
                     >
                         {[currentYear, currentYear - 1, currentYear - 2].map(y => (
                             <option key={y} value={y}>{y}</option>
@@ -88,7 +88,7 @@ export default function Laporan({ pengaduans, summary }) {
                     <select
                         value={status}
                         onChange={e => setStatus(e.target.value)}
-                        className="px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16213E]"
                     >
                         <option value="">Semua Status</option>
                         <option value="menunggu">Menunggu</option>
@@ -98,7 +98,7 @@ export default function Laporan({ pengaduans, summary }) {
                     </select>
                     <button
                         onClick={handleFilter}
-                        className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors"
+                        className="flex items-center gap-2 bg-[#16213E] hover:bg-[#1e2d52] text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors"
                     >
                         <Filter className="w-4 h-4" />
                         Filter
@@ -108,7 +108,7 @@ export default function Laporan({ pengaduans, summary }) {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
                 {[
-                    { label: 'Total Pengaduan', value: summary.total,    icon: TrendingUp,  bg: 'bg-indigo-500' },
+                    { label: 'Total Pengaduan', value: summary.total,    icon: TrendingUp,  bg: 'bg-[#16213E]' },
                     { label: 'Menunggu',        value: summary.menunggu, icon: Clock,       bg: 'bg-yellow-500' },
                     { label: 'Selesai',         value: summary.selesai,  icon: CheckCircle, bg: 'bg-green-500'  },
                     { label: 'Ditolak',         value: summary.ditolak,  icon: XCircle,     bg: 'bg-red-500'    },
@@ -179,7 +179,7 @@ export default function Laporan({ pengaduans, summary }) {
                     </h3>
                 </div>
                 <div className="overflow-x-auto">
-                    <table className="w-full">
+                    <table className="w-full min-w-[860px]">
                         <thead>
                             <tr className="bg-gray-50 border-b border-gray-100">
                                 <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">No</th>
@@ -201,7 +201,7 @@ export default function Laporan({ pengaduans, summary }) {
                             ) : pengaduans.map((p, i) => (
                                 <tr key={p.id} className="hover:bg-gray-50 transition-colors">
                                     <td className="px-5 py-3.5 text-sm text-gray-500">{i + 1}</td>
-                                    <td className="px-5 py-3.5 text-xs font-mono text-indigo-600">{p.kode_aduan}</td>
+                                    <td className="px-5 py-3.5 text-xs font-mono text-[#E63B2E] font-semibold">{p.kode_aduan}</td>
                                     <td className="px-5 py-3.5 text-sm text-gray-900 max-w-xs">
                                         <p className="truncate">{p.judul}</p>
                                     </td>

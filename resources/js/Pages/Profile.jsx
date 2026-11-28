@@ -87,7 +87,7 @@ function SaveButton({ loading, label = 'Simpan Perubahan' }) {
         <button
             type="submit"
             disabled={loading}
-            className="flex items-center gap-2 bg-black hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors"
+            className="flex items-center gap-2 bg-[#16213E] hover:bg-[#1e2d52] disabled:opacity-50 disabled:cursor-not-allowed text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors"
         >
             {loading ? (
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -103,7 +103,7 @@ function Toast({ message, type = 'success' }) {
     if (!message) return null;
     return (
         <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-lg text-sm font-medium transition-all
-            ${type === 'success' ? 'bg-black text-white' : 'bg-red-500 text-white'}`}>
+            ${type === 'success' ? 'bg-[#16213E] text-white' : 'bg-[#E63B2E] text-white'}`}>
             {type === 'success'
                 ? <CheckCircle className="w-4 h-4 text-green-400" />
                 : <AlertCircle className="w-4 h-4" />
@@ -216,7 +216,10 @@ export default function ProfilePage({ user: propUser, stats }) {
 
     const handleDeleteAccount = () => {
         if (!confirm('Yakin ingin menghapus akun? Semua data akan hilang permanen.')) return;
+        const password = window.prompt('Masukkan password untuk konfirmasi:');
+        if (!password) return;
         router.delete('/profile', {
+            data: { password },
             onSuccess: () => router.visit('/'),
         });
     };
@@ -253,7 +256,7 @@ export default function ProfilePage({ user: propUser, stats }) {
                         {/* Avatar */}
                         <div className="flex items-end justify-between -mt-12 mb-4">
                             <div className="relative">
-                                <div className="w-20 h-20 rounded-2xl border-4 border-white shadow-sm overflow-hidden bg-black flex items-center justify-center">
+                                <div className="w-20 h-20 rounded-2xl border-4 border-white shadow-sm overflow-hidden bg-[#16213E] flex items-center justify-center">
                                     {avatarPreview || currentUser?.avatar_url ? (
                                         <img
                                             src={avatarPreview ?? currentUser.avatar_url}
@@ -270,7 +273,7 @@ export default function ProfilePage({ user: propUser, stats }) {
                                 {/* Camera button */}
                                 <button
                                     onClick={() => avatarRef.current?.click()}
-                                    className="absolute -bottom-1 -right-1 w-7 h-7 bg-black hover:bg-gray-800 rounded-xl flex items-center justify-center shadow-sm transition-colors"
+                                    className="absolute -bottom-1 -right-1 w-7 h-7 bg-[#16213E] hover:bg-[#1e2d52] rounded-xl flex items-center justify-center shadow-sm transition-colors"
                                 >
                                     <Camera className="w-3.5 h-3.5 text-white" />
                                 </button>
@@ -283,7 +286,7 @@ export default function ProfilePage({ user: propUser, stats }) {
                                 <button
                                     onClick={handleAvatarUpload}
                                     disabled={avatarLoading}
-                                    className="flex items-center gap-2 bg-black hover:bg-gray-800 text-white px-4 py-2 rounded-xl text-xs font-semibold transition-colors disabled:opacity-50"
+                                    className="flex items-center gap-2 bg-[#E63B2E] hover:bg-[#cf3024] text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors disabled:opacity-50"
                                 >
                                     {avatarLoading
                                         ? <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -471,14 +474,14 @@ export default function ProfilePage({ user: propUser, stats }) {
                             <p className="text-xs text-gray-400 mt-0.5">Tindakan ini tidak dapat dibatalkan</p>
                         </div>
                     </div>
-                    <div className="p-6 flex items-center justify-between">
+                    <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <p className="text-sm font-semibold text-gray-700 mb-1">Hapus Akun</p>
                             <p className="text-xs text-gray-400">Semua data pengaduan dan riwayat akan dihapus permanen.</p>
                         </div>
                         <button
                             onClick={handleDeleteAccount}
-                            className="flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-100 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors flex-shrink-0 ml-4"
+                            className="flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-100 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors flex-shrink-0"
                         >
                             <Trash2 className="w-4 h-4" />
                             Hapus Akun

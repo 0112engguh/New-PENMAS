@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Listbox } from '@headlessui/react';
 import { Search, ChevronDown } from 'lucide-react';
 
@@ -30,7 +30,14 @@ export default function PengaduanFilter({ filters, onFilter }) {
   const selectedKategori =
     KATEGORI_OPTIONS.find(o => o.value === kategori) || KATEGORI_OPTIONS[0];
 
+  const firstRender = useRef(true);
+
   useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+
     const delay = setTimeout(() => {
       onFilter({ search, status, kategori });
     }, 400);
@@ -50,7 +57,7 @@ export default function PengaduanFilter({ filters, onFilter }) {
             placeholder="Cari judul atau kode aduan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+            className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#16213E] focus:outline-none"
           />
         </div>
 
@@ -68,7 +75,7 @@ export default function PengaduanFilter({ filters, onFilter }) {
                   <Listbox.Option
                     key={option.value}
                     value={option.value}
-                    className="px-3 py-2 text-sm cursor-pointer hover:bg-indigo-50"
+                    className="px-3 py-2 text-sm cursor-pointer hover:bg-[#F8F4EA]"
                   >
                     {option.label}
                   </Listbox.Option>
@@ -89,7 +96,7 @@ export default function PengaduanFilter({ filters, onFilter }) {
                   <Listbox.Option
                     key={option.value}
                     value={option.value}
-                    className="px-3 py-2 text-sm cursor-pointer hover:bg-indigo-50"
+                    className="px-3 py-2 text-sm cursor-pointer hover:bg-[#F8F4EA]"
                   >
                     {option.label}
                   </Listbox.Option>

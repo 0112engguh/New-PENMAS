@@ -54,10 +54,10 @@ export default function AdminDashboard({ stats, recentPengaduan, chartData }) {
                             { label: 'Total Pengaduan', value: stats.total_pengaduan, change: '+12%', up: true },
                             { label: 'Total Pengguna',  value: stats.total_pengguna,  change: '+8%',  up: true },
                         ].map(s => (
-                            <div key={s.label} className="px-6 py-6">
+                            <div key={s.label} className="px-4 py-5 sm:px-6 sm:py-6">
                                 <p className="text-xs text-gray-400 font-medium mb-3">{s.label}</p>
-                                <div className="flex items-baseline gap-3">
-                                    <span className="text-4xl font-extrabold text-gray-900 leading-none">
+                                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                                    <span className="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-none">
                                         {s.value.toLocaleString()}
                                     </span>
                                     <span className={`flex items-center gap-0.5 text-xs font-semibold px-2 py-1 rounded-full
@@ -178,7 +178,7 @@ export default function AdminDashboard({ stats, recentPengaduan, chartData }) {
                             </span>
                         </div>
                         <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                            <div className="h-full bg-black rounded-full transition-all duration-1000"
+                            <div className="h-full bg-[#16213E] rounded-full transition-all duration-1000"
                                 style={{ width: `${rate}%` }} />
                         </div>
                         <div className="flex justify-between mt-1.5">

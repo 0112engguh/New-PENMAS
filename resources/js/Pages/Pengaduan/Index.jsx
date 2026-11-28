@@ -29,7 +29,7 @@ export default function PengaduanIndex({ pengaduans, filters }) {
         {auth.user.role === 'masyarakat' && (
           <Link
             href="/pengaduan/create"
-            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium"
+            className="flex items-center gap-2 bg-[#E63B2E] hover:bg-[#cf3024] text-white px-4 py-2.5 rounded-xl text-sm font-bold shadow-sm transition-colors"
           >
             <Plus className="w-4 h-4" />
             Buat Pengaduan
@@ -41,7 +41,7 @@ export default function PengaduanIndex({ pengaduans, filters }) {
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full min-w-[720px]">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-100">
                 <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase">Kode / Judul</th>

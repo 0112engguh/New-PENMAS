@@ -8,7 +8,7 @@ export default function PrimaryButton({
         <button
             {...props}
             className={
-                `inline-flex items-center rounded-md border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900 ${
+                `inline-flex items-center rounded-xl border border-transparent bg-[#16213E] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition duration-150 ease-in-out hover:bg-[#1e2d52] focus:bg-[#1e2d52] focus:outline-none focus:ring-2 focus:ring-[#E63B2E] focus:ring-offset-2 active:bg-[#0f172a] ${
                     disabled && 'opacity-25'
                 } ` + className
             }

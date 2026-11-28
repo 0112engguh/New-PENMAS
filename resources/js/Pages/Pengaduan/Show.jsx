@@ -7,9 +7,9 @@ import {
     CheckCircle, Clock, XCircle, ShieldCheck
 } from 'lucide-react';
 
-import Lightbox from '@/components/Lightbox';
-import GlassConfirmModal from '@/components/GlassConfirmModal';
-import TanggapanBubble from '@/components/TanggapanBubble';
+import Lightbox from '@/Components/Lightbox';
+import GlassConfirmModal from '@/Components/GlassConfirmModal';
+import TanggapanBubble from '@/Components/TanggapanBubble';
 
 const STATUS_STYLES = {
     menunggu: { bg: 'bg-yellow-100', text: 'text-yellow-800', border: 'border-yellow-200', label: 'Menunggu', icon: Clock },
@@ -30,6 +30,14 @@ export default function Show({ pengaduan, petugasList }) {
 
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [nextStatus, setNextStatus] = useState(null);
+
+    const [verifyEditing, setVerifyEditing] = useState(false);
+    const [verifying, setVerifying] = useState(false);
+    const [verif, setVerif] = useState({
+        petugas_id: pengaduan.petugas_id ?? '',
+        is_valid: pengaduan.is_valid ?? true,
+        catatan_admin: pengaduan.catatan_admin ?? '',
+    });
 
     const fileRef = useRef();
 
@@ -53,6 +61,27 @@ export default function Show({ pengaduan, petugasList }) {
                 }
             }
         );
+    };
+
+    const canVerify = user.role === 'admin'
+        && !['selesai', 'ditolak'].includes(pengaduan.status);
+
+    const submitVerifikasi = (e) => {
+        e.preventDefault();
+        setVerifying(true);
+
+        router.post(`/pengaduan/${pengaduan.id}/verifikasi`, {
+            is_verified: true,
+            is_valid: verif.is_valid,
+            catatan_admin: verif.catatan_admin,
+            petugas_id: verif.is_valid ? (verif.petugas_id || null) : null,
+        }, {
+            preserveScroll: true,
+            onFinish: () => {
+                setVerifying(false);
+                setVerifyEditing(false);
+            },
+        });
     };
 
     const handleSend = e => {
@@ -93,17 +122,17 @@ export default function Show({ pengaduan, petugasList }) {
 
             <div className="max-w-3xl mx-auto space-y-6">
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden p-6">
-                    <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <span className="text-xs font-mono text-indigo-600 bg-indigo-50 px-2 py-1 rounded-lg">
+                    <div className="flex flex-wrap justify-between items-start gap-3 mb-4">
+                        <div className="min-w-0">
+                            <span className="text-xs font-mono text-[#E63B2E] font-semibold bg-[#E63B2E]/10 px-2.5 py-1 rounded-lg">
                                 {pengaduan.kode_aduan}
                             </span>
-                            <h2 className="text-xl font-bold mt-2">
+                            <h2 className="text-xl font-bold mt-2 break-words">
                                 {pengaduan.judul}
                             </h2>
                         </div>
 
-                        <span className={`inline-flex items-center gap-1 text-sm font-semibold px-3 py-1 rounded-full border ${s.bg} ${s.text} ${s.border}`}>
+                        <span className={`inline-flex items-center gap-1 text-sm font-semibold px-3 py-1 rounded-full border flex-shrink-0 ${s.bg} ${s.text} ${s.border}`}>
                             <StatusIcon className="w-4 h-4" />
                             {s.label}
                         </span>
@@ -178,6 +207,119 @@ export default function Show({ pengaduan, petugasList }) {
                     </div>
                 </div>
 
+                {canVerify && (
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                        <div className="flex items-center justify-between gap-3 mb-4">
+                            <h3 className="font-semibold flex items-center gap-2">
+                                <ShieldCheck className="w-5 h-5 text-[#E63B2E]" />
+                                Verifikasi & Tugaskan Petugas
+                            </h3>
+
+                            {pengaduan.is_verified && !verifyEditing && (
+                                <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full border ${pengaduan.is_valid ? 'bg-green-100 text-green-800 border-green-200' : 'bg-red-100 text-red-800 border-red-200'}`}>
+                                    {pengaduan.is_valid ? 'Terverifikasi' : 'Ditolak'}
+                                </span>
+                            )}
+                        </div>
+
+                        {pengaduan.is_verified && !verifyEditing ? (
+                            <div className="space-y-3">
+                                <dl className="text-sm space-y-2">
+                                    <div className="flex gap-2">
+                                        <dt className="text-gray-500 w-28 shrink-0">Petugas</dt>
+                                        <dd className="font-medium text-gray-800">
+                                            {pengaduan.petugas?.name
+                                                ?? petugasList?.find(p => p.id === pengaduan.petugas_id)?.name
+                                                ?? '—'}
+                                        </dd>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <dt className="text-gray-500 w-28 shrink-0">Catatan Admin</dt>
+                                        <dd className="text-gray-700">
+                                            {pengaduan.catatan_admin || <span className="text-gray-400">Tidak ada catatan</span>}
+                                        </dd>
+                                    </div>
+                                </dl>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setVerifyEditing(true)}
+                                    className="px-4 py-2 text-sm bg-[#F8F4EA] text-[#16213E] font-semibold border border-[#16213E]/15 rounded-xl hover:bg-[#16213E]/5 transition-colors"
+                                >
+                                    Ubah Verifikasi
+                                </button>
+                            </div>
+                        ) : (
+                            <form onSubmit={submitVerifikasi} className="space-y-4">
+                                <div className="grid sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label htmlFor="petugas_id" className="block text-xs font-medium text-gray-500 mb-1">
+                                            Petugas Penanggung Jawab
+                                        </label>
+                                        <select
+                                            id="petugas_id"
+                                            value={verif.petugas_id}
+                                            disabled={!verif.is_valid}
+                                            onChange={e => setVerif(v => ({ ...v, petugas_id: e.target.value }))}
+                                            className="w-full text-sm rounded-xl border-gray-200 bg-gray-50 focus:border-[#16213E] focus:ring-[#16213E] disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            <option value="">— Pilih Petugas —</option>
+                                            {petugasList?.map(p => (
+                                                <option key={p.id} value={p.id}>{p.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="flex items-end pb-1">
+                                        <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none">
+                                            <input
+                                                type="checkbox"
+                                                checked={verif.is_valid}
+                                                onChange={e => setVerif(v => ({ ...v, is_valid: e.target.checked }))}
+                                                className="rounded border-gray-300 text-[#E63B2E] focus:ring-[#E63B2E]"
+                                            />
+                                            Pengaduan valid
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label htmlFor="catatan_admin" className="block text-xs font-medium text-gray-500 mb-1">
+                                        Catatan Admin <span className="text-gray-400 font-normal">(opsional)</span>
+                                    </label>
+                                    <textarea
+                                        id="catatan_admin"
+                                        rows={2}
+                                        value={verif.catatan_admin}
+                                        onChange={e => setVerif(v => ({ ...v, catatan_admin: e.target.value }))}
+                                        placeholder="Catatan untuk petugas atau pelapor..."
+                                        className="w-full text-sm rounded-xl border-gray-200 bg-gray-50 focus:border-[#16213E] focus:ring-[#16213E] resize-none"
+                                    />
+                                </div>
+
+                                <div className="flex items-center justify-end gap-2">
+                                    {pengaduan.is_verified && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setVerifyEditing(false)}
+                                            className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+                                        >
+                                            Batal
+                                        </button>
+                                    )}
+                                    <button
+                                        type="submit"
+                                        disabled={verifying}
+                                        className={`px-4 py-2 text-sm font-semibold text-white rounded-xl transition-colors disabled:opacity-60 ${verif.is_valid ? 'bg-[#16213E] hover:bg-[#1e2d52]' : 'bg-[#E63B2E] hover:bg-[#cf3024]'}`}
+                                    >
+                                        {verifying ? 'Menyimpan...' : (verif.is_valid ? 'Verifikasi & Tugaskan' : 'Tolak Pengaduan')}
+                                    </button>
+                                </div>
+                            </form>
+                        )}
+                    </div>
+                )}
+
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                     <h3 className="font-semibold mb-4">
                         Tanggapan ({pengaduan.tanggapans?.length || 0})
@@ -196,22 +338,63 @@ export default function Show({ pengaduan, petugasList }) {
                     </div>
 
                     {pengaduan.status !== 'ditolak' && (
-                        <form onSubmit={handleSend} className="flex items-center gap-2 bg-gray-50 border rounded-xl p-2">
-                            <textarea
-                                value={text}
-                                onChange={e => setText(e.target.value)}
-                                placeholder="Tulis tanggapan..."
-                                className="flex-1 bg-transparent resize-none outline-none text-sm"
-                            />
+                        <>
+                            {preview && (
+                                <div className="mb-2 relative w-24">
+                                    <img src={preview} className="rounded-lg" />
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setFile(null);
+                                            setPreview(null);
+                                        }}
+                                        className="absolute top-1 right-1 bg-black/50 text-white rounded-full p-1"
+                                    >
+                                        <X className="w-3 h-3" />
+                                    </button>
+                                </div>
+                            )}
 
-                            <button
-                                type="submit"
-                                disabled={sending}
-                                className="p-2 bg-indigo-600 text-white rounded-lg"
-                            >
-                                {sending ? '...' : <Send className="w-4 h-4" />}
-                            </button>
-                        </form>
+                            <form onSubmit={handleSend} className="flex items-center gap-2 bg-gray-50 border rounded-xl p-2">
+
+                                <input
+                                    type="file"
+                                    accept="image/*,.pdf"
+                                    ref={fileRef}
+                                    className="hidden"
+                                    onChange={(e) => {
+                                        const f = e.target.files[0];
+                                        if (!f) return;
+
+                                        setFile(f);
+                                        setPreview(URL.createObjectURL(f));
+                                    }}
+                                />
+
+                                <button
+                                    type="button"
+                                    onClick={() => fileRef.current.click()}
+                                    className="p-2 text-gray-500 hover:text-[#16213E]"
+                                >
+                                    <ImagePlus className="w-5 h-5" />
+                                </button>
+
+                                <textarea
+                                    value={text}
+                                    onChange={e => setText(e.target.value)}
+                                    placeholder="Tulis tanggapan..."
+                                    className="flex-1 bg-transparent resize-none outline-none text-sm"
+                                />
+
+                                <button
+                                    type="submit"
+                                    disabled={sending}
+                                    className="p-2 bg-[#E63B2E] hover:bg-[#cf3024] text-white rounded-lg transition-colors"
+                                >
+                                    {sending ? '...' : <Send className="w-4 h-4" />}
+                                </button>
+                            </form>
+                        </>
                     )}
                 </div>
             </div>

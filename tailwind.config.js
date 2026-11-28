@@ -13,7 +13,15 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['DM Sans', ...defaultTheme.fontFamily.sans],
+            },
+            colors: {
+                brand: {
+                    navy: '#16213E',
+                    red: '#E63B2E',
+                    'red-light': '#FF5B4B',
+                    paper: '#F8F4EA',
+                },
             },
         },
     },

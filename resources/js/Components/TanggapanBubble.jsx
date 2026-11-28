@@ -14,7 +14,7 @@ const TIPE_STYLES = {
     masyarakat: {
         bubble: "bg-gray-50 border-gray-100",
         badge: "bg-gray-100 text-gray-500",
-        avatar: "bg-gradient-to-br from-indigo-400 to-violet-500",
+        avatar: "bg-gradient-to-br from-[#16213E] to-[#263866]",
     },
 };
 
@@ -31,7 +31,7 @@ export default function TanggapanBubble({
 
     return (
         <div className={`flex gap-3 ${isStaff ? "flex-row-reverse" : ""} items-end`}>
-            <div className="w-8 h-8 rounded-full overflow-hidden">
+            <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
                 {t.user?.avatar ? (
                     <img
                         src={`/storage/${t.user.avatar}`}
@@ -47,7 +47,7 @@ export default function TanggapanBubble({
                 )}
             </div>
 
-            <div className={`flex flex-col gap-1 max-w-sm ${isStaff ? "items-end" : ""}`}>
+            <div className={`flex flex-col gap-1 max-w-sm min-w-0 ${isStaff ? "items-end" : ""}`}>
                 <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold text-gray-700">
                         {t.user?.name}
@@ -93,7 +93,7 @@ export default function TanggapanBubble({
                     )}
 
                     {t.tanggapan && (
-                        <p className="text-sm text-gray-700 px-4 py-3">
+                        <p className="text-sm text-gray-700 px-4 py-3 break-words">
                             {t.tanggapan}
                         </p>
                     )}

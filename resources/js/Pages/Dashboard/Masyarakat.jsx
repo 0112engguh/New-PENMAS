@@ -34,7 +34,7 @@ export default function MasyarakatDashboard({ stats, recentPengaduan }) {
                         Laporkan masalah di sekitarmu dan pantau perkembangan pengaduanmu secara real-time.
                     </p>
                     <Link href="/pengaduan/create"
-                        className="inline-flex items-center gap-2 bg-black hover:bg-gray-800 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-colors">
+                        className="inline-flex items-center gap-2 bg-[#E63B2E] hover:bg-[#cf3024] text-white px-5 py-2.5 rounded-full text-sm font-bold transition-colors shadow-sm">
                         <Plus className="w-4 h-4" /> Buat Pengaduan
                     </Link>
                 </div>
@@ -77,7 +77,7 @@ export default function MasyarakatDashboard({ stats, recentPengaduan }) {
                         <p className="text-sm font-semibold text-gray-400 mb-1">Belum ada pengaduan</p>
                         <p className="text-xs text-gray-300 mb-5">Mulai buat laporan pertamamu sekarang</p>
                         <Link href="/pengaduan/create"
-                            className="inline-flex items-center gap-2 bg-black text-white px-5 py-2 rounded-full text-xs font-semibold hover:bg-gray-800 transition-colors">
+                            className="inline-flex items-center gap-2 bg-[#E63B2E] text-white px-5 py-2 rounded-full text-xs font-bold hover:bg-[#cf3024] transition-colors">
                             <Plus className="w-3.5 h-3.5" /> Buat Sekarang
                         </Link>
                     </div>
