@@ -124,7 +124,7 @@ export default function Show({ pengaduan, petugasList }) {
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden p-6">
                     <div className="flex flex-wrap justify-between items-start gap-3 mb-4">
                         <div className="min-w-0">
-                            <span className="text-xs font-mono text-[#E63B2E] font-semibold bg-[#E63B2E]/10 px-2.5 py-1 rounded-lg">
+                            <span className="text-xs font-mono text-[#18181B] font-semibold bg-[#18181B]/10 px-2.5 py-1 rounded-lg">
                                 {pengaduan.kode_aduan}
                             </span>
                             <h2 className="text-xl font-bold mt-2 break-words">
@@ -211,7 +211,7 @@ export default function Show({ pengaduan, petugasList }) {
                     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                         <div className="flex items-center justify-between gap-3 mb-4">
                             <h3 className="font-semibold flex items-center gap-2">
-                                <ShieldCheck className="w-5 h-5 text-[#E63B2E]" />
+                                <ShieldCheck className="w-5 h-5 text-[#18181B]" />
                                 Verifikasi & Tugaskan Petugas
                             </h3>
 
@@ -244,7 +244,7 @@ export default function Show({ pengaduan, petugasList }) {
                                 <button
                                     type="button"
                                     onClick={() => setVerifyEditing(true)}
-                                    className="px-4 py-2 text-sm bg-[#F8F4EA] text-[#16213E] font-semibold border border-[#16213E]/15 rounded-xl hover:bg-[#16213E]/5 transition-colors"
+                                    className="px-4 py-2 text-sm bg-[#FAFAFA] text-[#18181B] font-semibold border border-[#18181B]/15 rounded-xl hover:bg-[#18181B]/5 transition-colors"
                                 >
                                     Ubah Verifikasi
                                 </button>
@@ -261,7 +261,7 @@ export default function Show({ pengaduan, petugasList }) {
                                             value={verif.petugas_id}
                                             disabled={!verif.is_valid}
                                             onChange={e => setVerif(v => ({ ...v, petugas_id: e.target.value }))}
-                                            className="w-full text-sm rounded-xl border-gray-200 bg-gray-50 focus:border-[#16213E] focus:ring-[#16213E] disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="w-full text-sm rounded-xl border-gray-200 bg-gray-50 focus:border-[#18181B] focus:ring-[#18181B] disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             <option value="">— Pilih Petugas —</option>
                                             {petugasList?.map(p => (
@@ -276,7 +276,7 @@ export default function Show({ pengaduan, petugasList }) {
                                                 type="checkbox"
                                                 checked={verif.is_valid}
                                                 onChange={e => setVerif(v => ({ ...v, is_valid: e.target.checked }))}
-                                                className="rounded border-gray-300 text-[#E63B2E] focus:ring-[#E63B2E]"
+                                                className="rounded border-gray-300 text-[#18181B] focus:ring-[#18181B]"
                                             />
                                             Pengaduan valid
                                         </label>
@@ -293,7 +293,7 @@ export default function Show({ pengaduan, petugasList }) {
                                         value={verif.catatan_admin}
                                         onChange={e => setVerif(v => ({ ...v, catatan_admin: e.target.value }))}
                                         placeholder="Catatan untuk petugas atau pelapor..."
-                                        className="w-full text-sm rounded-xl border-gray-200 bg-gray-50 focus:border-[#16213E] focus:ring-[#16213E] resize-none"
+                                        className="w-full text-sm rounded-xl border-gray-200 bg-gray-50 focus:border-[#18181B] focus:ring-[#18181B] resize-none"
                                     />
                                 </div>
 
@@ -310,7 +310,7 @@ export default function Show({ pengaduan, petugasList }) {
                                     <button
                                         type="submit"
                                         disabled={verifying}
-                                        className={`px-4 py-2 text-sm font-semibold text-white rounded-xl transition-colors disabled:opacity-60 ${verif.is_valid ? 'bg-[#16213E] hover:bg-[#1e2d52]' : 'bg-[#E63B2E] hover:bg-[#cf3024]'}`}
+                                        className={`px-4 py-2 text-sm font-semibold text-white rounded-xl transition-colors disabled:opacity-60 ${verif.is_valid ? 'bg-[#18181B] hover:bg-[#27272A]' : 'bg-[#18181B] hover:bg-[#27272A]'}`}
                                     >
                                         {verifying ? 'Menyimpan...' : (verif.is_valid ? 'Verifikasi & Tugaskan' : 'Tolak Pengaduan')}
                                     </button>
@@ -374,7 +374,7 @@ export default function Show({ pengaduan, petugasList }) {
                                 <button
                                     type="button"
                                     onClick={() => fileRef.current.click()}
-                                    className="p-2 text-gray-500 hover:text-[#16213E]"
+                                    className="p-2 text-gray-500 hover:text-[#18181B]"
                                 >
                                     <ImagePlus className="w-5 h-5" />
                                 </button>
@@ -389,7 +389,7 @@ export default function Show({ pengaduan, petugasList }) {
                                 <button
                                     type="submit"
                                     disabled={sending}
-                                    className="p-2 bg-[#E63B2E] hover:bg-[#cf3024] text-white rounded-lg transition-colors"
+                                    className="p-2 bg-[#18181B] hover:bg-[#27272A] text-white rounded-lg transition-colors"
                                 >
                                     {sending ? '...' : <Send className="w-4 h-4" />}
                                 </button>

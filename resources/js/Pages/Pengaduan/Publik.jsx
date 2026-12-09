@@ -1,262 +1,619 @@
 import AppLayout from '@/Layouts/AppLayout';
-import { Head, Link, router } from '@inertiajs/react';
-import { useState } from 'react';
-import { Search, Filter, MapPin, Calendar, Tag, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
+import ApplicationLogo from '@/Components/ApplicationLogo';
+import Avatar from '@/Components/Avatar';
 import PengaduanFilter from '@/Components/pengaduan/PengaduanFilter';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { useEffect, useRef, useState } from 'react';
+import {
+    Search,
+    MapPin,
+    Calendar,
+    MessageSquare,
+    LayoutGrid,
+    List,
+    X,
+    FileText,
+    ArrowRight,
+    Plus,
+} from 'lucide-react';
 
 const STATUS = {
-    menunggu: { bg: 'bg-yellow-50', text: 'text-yellow-700', dot: 'bg-yellow-400', label: 'Menunggu' },
-    diproses: { bg: 'bg-blue-50',   text: 'text-blue-700',   dot: 'bg-blue-500',   label: 'Diproses' },
-    selesai:  { bg: 'bg-green-50',  text: 'text-green-700',  dot: 'bg-green-500',  label: 'Selesai'  },
-    ditolak:  { bg: 'bg-red-50',    text: 'text-red-600',    dot: 'bg-red-500',    label: 'Ditolak'  },
+    menunggu: { bg: 'bg-amber-50 border border-amber-200', text: 'text-amber-800', dot: 'bg-amber-500', label: 'Menunggu' },
+    diproses: { bg: 'bg-blue-50 border border-blue-200',   text: 'text-blue-800',  dot: 'bg-blue-500',  label: 'Diproses' },
+    selesai:  { bg: 'bg-emerald-50 border border-emerald-200', text: 'text-emerald-800', dot: 'bg-emerald-500', label: 'Selesai' },
+    ditolak:  { bg: 'bg-red-50 border border-red-200',     text: 'text-red-700',   dot: 'bg-red-500',   label: 'Ditolak' },
 };
 
 const KATEGORI_COLOR = {
-    infrastruktur: 'bg-orange-50 text-orange-600',
-    pelayanan:     'bg-cyan-50 text-cyan-600',
-    keamanan:      'bg-red-50 text-red-600',
-    lingkungan:    'bg-green-50 text-green-600',
-    lainnya:       'bg-gray-100 text-gray-500',
+    infrastruktur: 'bg-orange-50 text-orange-700 border border-orange-200/70',
+    pelayanan:     'bg-cyan-50 text-cyan-700 border border-cyan-200/70',
+    keamanan:      'bg-red-50 text-red-700 border border-red-200/70',
+    lingkungan:    'bg-emerald-50 text-emerald-700 border border-emerald-200/70',
+    lainnya:       'bg-[#18181B]/5 text-[#18181B]/70 border border-[#18181B]/10',
 };
 
-const PLACEHOLDER_COLORS = [
-    'from-violet-100 to-purple-100',
-    'from-blue-100 to-cyan-100',
-    'from-green-100 to-emerald-100',
-    'from-orange-100 to-amber-100',
-    'from-pink-100 to-rose-100',
-    'from-indigo-100 to-blue-100',
-];
+function formatDate(dateString, withYear = false) {
+    if (!dateString) return '-';
+    return new Date(dateString).toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        ...(withYear ? { year: 'numeric' } : {}),
+    });
+}
+
+function ComplaintThumbnail({ src, alt, priority = false, className = '' }) {
+    const [failed, setFailed] = useState(false);
+
+    if (!src || failed) {
+        return (
+            <div className={`w-full h-full bg-[#18181B]/[0.04] flex flex-col items-center justify-center gap-1.5 text-[#18181B]/35 ${className}`}>
+                <FileText className="w-6 h-6" />
+                <span className="text-[11px] font-medium">Tanpa foto</span>
+            </div>
+        );
+    }
+
+    return (
+        <img
+            src={src}
+            alt={alt}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : undefined}
+            onError={() => setFailed(true)}
+            className={`w-full h-full object-cover ${className}`}
+        />
+    );
+}
+
+function PublicShell({ children }) {
+    return (
+        <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#18181B]">
+            <header className="sticky top-0 z-30 bg-[#FAFAFA]/90 backdrop-blur-md border-b border-[#18181B]/10">
+                <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-8">
+                        <Link href="/" className="flex items-center gap-2.5 py-1 focus:outline-none">
+                            <img src="/images/logo/lapor-warga-symbol.svg" alt="Lapor Warga" className="w-7 h-7 rounded-lg shadow-xs" />
+                            <span className="font-extrabold text-sm sm:text-base tracking-tight text-[#18181B] uppercase">
+                                LAPOR WARGA
+                            </span>
+                        </Link>
+
+                        <nav aria-label="Navigasi publik" className="hidden md:flex items-center gap-6">
+                            <Link
+                                href="/"
+                                className="text-sm font-semibold text-[#18181B]/65 hover:text-[#18181B] transition-colors"
+                            >
+                                Beranda
+                            </Link>
+                            <Link
+                                href="/pengaduan/publik"
+                                aria-current="page"
+                                className="text-sm font-bold text-[#18181B] border-b-2 border-[#18181B] py-1"
+                            >
+                                Pengaduan Publik
+                            </Link>
+                        </nav>
+                    </div>
+
+                    <div className="flex items-center gap-2 sm:gap-3">
+                        <Link
+                            href="/login"
+                            className="h-9 px-3.5 sm:px-4 rounded-full border border-[#18181B]/20 text-xs sm:text-sm font-semibold text-[#18181B] hover:bg-white/80 inline-flex items-center transition-colors"
+                        >
+                            Masuk
+                        </Link>
+                        <Link
+                            href="/register"
+                            className="h-9 px-4 sm:px-5 rounded-full bg-[#18181B] hover:bg-[#27272A] text-white text-xs sm:text-sm font-bold inline-flex items-center transition-colors shadow-sm"
+                        >
+                            Daftar
+                        </Link>
+                    </div>
+                </div>
+            </header>
+
+            <section className="max-w-6xl mx-auto w-full px-4 sm:px-8 pt-7 sm:pt-9 pb-2">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#18181B]/10">
+                    <div className="max-w-2xl">
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#18181B] tracking-tight mb-1.5">
+                            Pengaduan Publik
+                        </h1>
+                        <p className="text-sm sm:text-base text-[#18181B]/65 leading-relaxed">
+                            Pantau laporan masyarakat yang masuk beserta status penanganannya secara terbuka.
+                        </p>
+                    </div>
+
+                    <Link
+                        href="/login"
+                        className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full bg-[#18181B] hover:bg-[#27272A] text-white text-sm font-bold transition-colors self-start md:self-auto flex-shrink-0"
+                    >
+                        <Plus className="w-4 h-4" />
+                        Buat Pengaduan
+                    </Link>
+                </div>
+            </section>
+
+            <main className="max-w-6xl mx-auto w-full px-4 sm:px-8 py-6 flex-1">
+                {children}
+            </main>
+
+            <footer className="border-t border-[#18181B]/10 bg-[#FAFAFA] py-8 px-4 sm:px-8 mt-8">
+                <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                        <ApplicationLogo variant="horizontal" className="h-7 w-auto" />
+                    </div>
+                    <p className="text-xs text-[#18181B]/50">
+                        © {new Date().getFullYear()} Lapor Warga. Layanan pengaduan masyarakat.
+                    </p>
+                    <div className="flex items-center gap-5 text-xs font-semibold text-[#18181B]/65">
+                        <Link href="/" className="hover:text-[#18181B] transition-colors">Beranda</Link>
+                        <Link href="/login" className="hover:text-[#18181B] transition-colors">Masuk</Link>
+                        <Link href="/register" className="hover:text-[#18181B] transition-colors">Daftar</Link>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    );
+}
 
 export default function PengaduanPublik({ pengaduans, filters }) {
-    const [search,   setSearch]   = useState(filters?.search   ?? '');
-    const [status,   setStatus]   = useState(filters?.status   ?? '');
-    const [kategori, setKategori] = useState(filters?.kategori ?? '');
-    const [view,     setView]     = useState('grid'); // grid | list
-    
+    const { auth } = usePage().props;
+    const user = auth?.user ?? null;
+    const isGuest = !user;
+
+    const [view, setView] = useState('grid');
+    const [selected, setSelected] = useState(null);
+    const dialogRef = useRef(null);
 
     const handleFilter = (params) => {
-      router.get('/pengaduan/publik', params, { preserveState: true });
+        router.get('/pengaduan/publik', params, { preserveState: true, replace: true });
+    };
+
+    const handleResetFilter = () => {
+        router.get('/pengaduan/publik', {}, { preserveState: true, replace: true });
     };
 
     const safePengaduans = pengaduans?.data ?? [];
+    const hasActiveFilter = Boolean(filters?.search || filters?.status || filters?.kategori);
 
-    return (
-        <AppLayout title="Semua Pengaduan">
-            <Head title="Semua Pengaduan" />
+    const openDetail = (item) => {
+        setSelected(item);
+        requestAnimationFrame(() => {
+            if (dialogRef.current && !dialogRef.current.open) {
+                dialogRef.current.showModal();
+            }
+        });
+    };
 
-            <div className="mb-6">
-                <p className="text-sm text-gray-400">
-                    Lihat seluruh pengaduan masyarakat yang telah dilaporkan
-                </p>
-            </div>
+    const closeDetail = () => {
+        dialogRef.current?.close();
+    };
 
-            <PengaduanFilter filters={filters} onFilter={handleFilter}/>
-            <div className="flex items-center justify-end rounded-xl p-1 ml-auto">
-                <button
-                    onClick={() => setView('grid')}
-                    className={`p-2 rounded-lg transition-all ${view === 'grid' ? 'bg-[#16213E] text-white shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
-                >
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 16 16">
-                        <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3z"/>
-                    </svg>
-                </button>
-                <button
-                    onClick={() => setView('list')}
-                    className={`p-2 rounded-lg transition-all ${view === 'list' ? 'bg-[#16213E] text-white shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
-                >
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 16 16">
-                        <path fillRule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"/>
-                    </svg>
-                </button>
-            </div>
+    useEffect(() => {
+        const dialog = dialogRef.current;
+        if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
 
-            <div className="flex items-center justify-between mb-4">
-                <p className="text-sm text-gray-400">
-                    Menampilkan <span className="font-semibold text-gray-700">{pengaduans?.total ?? 0}</span> pengaduan
-                </p>
-            </div>
+        const isOutside = (e) => {
+            const r = dialog.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
 
-            {safePengaduans.length === 0 && (
-                <div className="bg-white rounded-2xl border border-gray-100 py-20 text-center">
-                    <div className="w-14 h-14 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <Search className="w-6 h-6 text-gray-300" />
-                    </div>
-                    <p className="text-sm font-semibold text-gray-500 mb-1">Tidak ada pengaduan ditemukan</p>
-                    <p className="text-xs text-gray-300">Coba ubah filter pencarian</p>
+        let pressedOutside = false;
+        const onPointerDown = (e) => {
+            if (dialog.open) pressedOutside = isOutside(e);
+        };
+        const onPointerUp = (e) => {
+            if (dialog.open && pressedOutside && isOutside(e)) dialog.close();
+            pressedOutside = false;
+        };
+
+        dialog.addEventListener('pointerdown', onPointerDown);
+        dialog.addEventListener('pointerup', onPointerUp);
+        return () => {
+            dialog.removeEventListener('pointerdown', onPointerDown);
+            dialog.removeEventListener('pointerup', onPointerUp);
+        };
+    }, []);
+
+    const canViewFullPage = (item) => {
+        if (!user || !item) return false;
+        return user.role === 'admin' || user.role === 'petugas' || user.id === item.user_id;
+    };
+
+    const content = (
+        <>
+            {!isGuest && (
+                <div className="mb-5">
+                    <p className="text-sm text-[#18181B]/60">
+                        Lihat seluruh pengaduan masyarakat yang telah dilaporkan secara terbuka.
+                    </p>
                 </div>
             )}
 
+            <PengaduanFilter filters={filters} onFilter={handleFilter} />
+
+            {/* Toolbar: count + view toggle */}
+            <div className="flex items-center justify-between gap-3 mb-5">
+                <p className="text-sm text-[#18181B]/65">
+                    Menampilkan{' '}
+                    <span className="font-bold text-[#18181B]">{pengaduans?.total ?? 0}</span>{' '}
+                    pengaduan
+                </p>
+
+                <div
+                    role="group"
+                    aria-label="Mode tampilan"
+                    className="inline-flex items-center bg-white border border-[#18181B]/10 rounded-xl p-1 gap-1"
+                >
+                    <button
+                        type="button"
+                        onClick={() => setView('grid')}
+                        aria-pressed={view === 'grid'}
+                        aria-label="Tampilan kisi"
+                        className={`h-8 px-2.5 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold transition-colors ${
+                            view === 'grid'
+                                ? 'bg-[#18181B] text-white'
+                                : 'text-[#18181B]/55 hover:text-[#18181B] hover:bg-[#FAFAFA]'
+                        }`}
+                    >
+                        <LayoutGrid className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Kisi</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setView('list')}
+                        aria-pressed={view === 'list'}
+                        aria-label="Tampilan daftar"
+                        className={`h-8 px-2.5 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold transition-colors ${
+                            view === 'list'
+                                ? 'bg-[#18181B] text-white'
+                                : 'text-[#18181B]/55 hover:text-[#18181B] hover:bg-[#FAFAFA]'
+                        }`}
+                    >
+                        <List className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Daftar</span>
+                    </button>
+                </div>
+            </div>
+
+            {/* Empty state */}
+            {safePengaduans.length === 0 && (
+                <div className="bg-white rounded-2xl border border-[#18181B]/10 py-16 px-6 text-center">
+                    <div className="w-12 h-12 bg-[#FAFAFA] rounded-2xl flex items-center justify-center mx-auto mb-3.5">
+                        <Search className="w-5 h-5 text-[#18181B]/40" />
+                    </div>
+                    <h2 className="text-base font-bold text-[#18181B] mb-1">
+                        {hasActiveFilter ? 'Tidak ada pengaduan yang cocok' : 'Belum ada pengaduan'}
+                    </h2>
+                    <p className="text-sm text-[#18181B]/55 max-w-sm mx-auto mb-5">
+                        {hasActiveFilter
+                            ? 'Coba ubah kata kunci pencarian atau reset filter untuk melihat seluruh laporan.'
+                            : 'Belum ada laporan masyarakat yang masuk saat ini.'}
+                    </p>
+                    {hasActiveFilter && (
+                        <button
+                            type="button"
+                            onClick={handleResetFilter}
+                            className="h-9 px-4 rounded-full bg-[#18181B] text-white text-xs font-bold hover:bg-[#27272A] transition-colors"
+                        >
+                            Reset Filter
+                        </button>
+                    )}
+                </div>
+            )}
+
+            {/* Grid view */}
             {view === 'grid' && safePengaduans.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-6">
                     {safePengaduans.map((p, idx) => {
-                        const s  = STATUS[p.status]   ?? STATUS.menunggu;
+                        const s = STATUS[p.status] ?? STATUS.menunggu;
                         const kc = KATEGORI_COLOR[p.kategori] ?? KATEGORI_COLOR.lainnya;
-                        const ph = PLACEHOLDER_COLORS[idx % PLACEHOLDER_COLORS.length];
 
                         return (
-                            <Link key={p.id} href={`/pengaduan/${p.id}`}
-                                className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
+                            <button
+                                key={p.id}
+                                type="button"
+                                onClick={() => openDetail(p)}
+                                className="bg-white rounded-2xl border border-[#18181B]/10 overflow-hidden hover:border-[#18181B]/25 hover:shadow-md transition-all text-left flex flex-col group focus:outline-none focus:ring-2 focus:ring-[#18181B]"
+                            >
+                                <div className="relative w-full aspect-video overflow-hidden border-b border-[#18181B]/5">
+                                    <ComplaintThumbnail
+                                        src={p.foto_url}
+                                        alt={p.judul}
+                                        priority={idx < 3}
+                                        className="group-hover:scale-[1.03] transition-transform duration-300"
+                                    />
 
-                                <div className="relative aspect-video overflow-hidden">
-                                    {p.foto_url ? (
-                                        <img
-                                            src={p.foto_url}
-                                            alt={p.judul}
-                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                            onError={e => {
-                                                e.target.style.display = 'none';
-                                                e.target.nextSibling.style.display = 'flex';
-                                            }}
-                                        />
-                                    ) : null}
-
-                                    <div className="absolute top-2.5 right-2.5">
-                                        <span className={`flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-full ${s.bg} ${s.text} shadow-sm`}>
+                                    <div className="absolute top-3 right-3">
+                                        <span className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm ${s.bg} ${s.text}`}>
                                             <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
                                             {s.label}
                                         </span>
                                     </div>
-
-                                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-                                        <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-opacity scale-90 group-hover:scale-100 transform duration-200">
-                                            <Eye className="w-4 h-4 text-gray-700" />
-                                        </div>
-                                    </div>
                                 </div>
 
-                                <div className="p-4">
-                                    <p className="text-[10px] font-mono text-gray-400 mb-1.5">{p.kode_aduan}</p>
-
-                                    <h3 className="text-sm font-bold text-gray-900 leading-snug mb-3 line-clamp-2">
-                                        {p.judul}
-                                    </h3>
-
-                                    <div className="flex items-center justify-between">
-                                        <span className={`text-[10px] font-semibold px-2 py-1 rounded-lg capitalize ${kc}`}>
+                                <div className="p-4 sm:p-5 flex-1 flex flex-col w-full">
+                                    <div className="flex items-center justify-between gap-2 mb-2">
+                                        <span className="text-[11px] font-mono text-[#18181B]/45">
+                                            {p.kode_aduan}
+                                        </span>
+                                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md capitalize ${kc}`}>
                                             {p.kategori}
                                         </span>
-                                        <span className="text-[10px] text-gray-400 flex items-center gap-1">
-                                            <Calendar className="w-3 h-3" />
-                                            {new Date(p.tanggal_pengaduan).toLocaleDateString('id-ID', { day:'2-digit', month:'short' })}
-                                        </span>
                                     </div>
 
-                                    <div className="flex items-center gap-2 mt-3 pt-3 border-t border-gray-50">
-                                        <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-bold text-gray-600 flex-shrink-0">
-                                            {p.user?.avatar ? (
-                                                <img
-                                                    src={`/storage/${p.user.avatar}`}
-                                                    alt={p.user.name}
-                                                    className="w-full rounded-full h-full object-cover"
-                                                />
-                                            ) : (
-                                                <div>
-                                                    {p.user?.name?.charAt(0).toUpperCase()}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <span className="text-xs text-gray-400 truncate">{p.user?.name}</span>
-                                        {p.lokasi && (
-                                            <span className="flex items-center gap-1 text-[10px] text-gray-300 ml-auto truncate max-w-[80px]">
-                                                <MapPin className="w-3 h-3 flex-shrink-0" />
-                                                {p.lokasi}
+                                    <h2 className="text-base font-bold text-[#18181B] leading-snug mb-1.5 line-clamp-2 group-hover:text-[#18181B] transition-colors">
+                                        {p.judul}
+                                    </h2>
+
+                                    {p.isi_laporan && (
+                                        <p className="text-xs sm:text-sm text-[#18181B]/60 leading-relaxed line-clamp-2 mb-4">
+                                            {p.isi_laporan}
+                                        </p>
+                                    )}
+
+                                    <div className="mt-auto pt-3 border-t border-[#18181B]/10 flex items-center justify-between gap-2 text-xs text-[#18181B]/55">
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <Avatar user={p.user} size="sm" />
+                                            <span className="truncate font-medium text-[#18181B]/75">
+                                                {p.user?.name ?? 'Warga'}
                                             </span>
-                                        )}
+                                        </div>
+
+                                        <div className="flex items-center gap-3 flex-shrink-0">
+                                            {p.tanggapans_count > 0 && (
+                                                <span className="inline-flex items-center gap-1" title="Jumlah tanggapan">
+                                                    <MessageSquare className="w-3.5 h-3.5" />
+                                                    {p.tanggapans_count}
+                                                </span>
+                                            )}
+                                            <span className="inline-flex items-center gap-1">
+                                                <Calendar className="w-3.5 h-3.5" />
+                                                {formatDate(p.tanggal_pengaduan)}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
-                            </Link>
+                            </button>
                         );
                     })}
                 </div>
             )}
 
+            {/* List view */}
             {view === 'list' && safePengaduans.length > 0 && (
-                <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden mb-5">
-                    {safePengaduans.map((p, i) => {
-                        const s  = STATUS[p.status]   ?? STATUS.menunggu;
+                <div className="bg-white rounded-2xl border border-[#18181B]/10 divide-y divide-[#18181B]/10 overflow-hidden mb-6">
+                    {safePengaduans.map((p, idx) => {
+                        const s = STATUS[p.status] ?? STATUS.menunggu;
                         const kc = KATEGORI_COLOR[p.kategori] ?? KATEGORI_COLOR.lainnya;
-                        const ph = PLACEHOLDER_COLORS[i % PLACEHOLDER_COLORS.length];
 
                         return (
-                            <Link key={p.id} href={`/pengaduan/${p.id}`}
-                                className={`flex items-center gap-4 px-5 py-4 hover:bg-gray-50 transition-colors
-                                    ${i < safePengaduans.length - 1 ? 'border-b border-gray-50' : ''}`}>
-
-                                <div className="w-16 h-12 rounded-xl overflow-hidden flex-shrink-0">
-                                    {p.foto_url ? (
-                                        <img src={p.foto_url} alt={p.judul}
-                                            className="w-full h-full object-cover"
-                                            onError={e => {
-                                                e.target.style.display = 'none';
-                                                e.target.nextSibling.style.display = 'flex';
-                                            }}
-                                        />
-                                    ) : null}
+                            <button
+                                key={p.id}
+                                type="button"
+                                onClick={() => openDetail(p)}
+                                className="w-full text-left flex flex-col sm:flex-row sm:items-center gap-4 p-4 sm:px-5 sm:py-4 hover:bg-[#FAFAFA]/50 transition-colors group focus:outline-none focus:bg-[#FAFAFA]/70"
+                            >
+                                <div className="w-full sm:w-28 aspect-video sm:aspect-[4/3] rounded-xl overflow-hidden flex-shrink-0 border border-[#18181B]/10">
+                                    <ComplaintThumbnail
+                                        src={p.foto_url}
+                                        alt={p.judul}
+                                        priority={idx < 3}
+                                    />
                                 </div>
 
                                 <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <span className="text-[10px] font-mono text-gray-400">{p.kode_aduan}</span>
-                                        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md capitalize ${kc}`}>
+                                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                                        <span className="text-[11px] font-mono text-[#18181B]/45">{p.kode_aduan}</span>
+                                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md capitalize ${kc}`}>
                                             {p.kategori}
                                         </span>
                                     </div>
-                                    <p className="text-sm font-semibold text-gray-900 truncate mb-1">{p.judul}</p>
-                                    <div className="flex items-center gap-3 text-xs text-gray-400">
-                                        <span className="flex items-center gap-1">
-                                            <div className="w-4 h-4 rounded-full bg-gray-200 flex items-center justify-center text-[9px] font-bold text-gray-600">
-                                                {p.user?.name?.charAt(0).toUpperCase()}
-                                            </div>
-                                            {p.user?.name}
+
+                                    <h2 className="text-sm sm:text-base font-bold text-[#18181B] truncate mb-1 group-hover:text-[#18181B] transition-colors">
+                                        {p.judul}
+                                    </h2>
+
+                                    {p.isi_laporan && (
+                                        <p className="text-xs sm:text-sm text-[#18181B]/60 line-clamp-1 mb-2">
+                                            {p.isi_laporan}
+                                        </p>
+                                    )}
+
+                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#18181B]/55">
+                                        <span className="inline-flex items-center gap-1.5 font-medium text-[#18181B]/75">
+                                            <Avatar user={p.user} size="sm" />
+                                            {p.user?.name ?? 'Warga'}
                                         </span>
                                         {p.lokasi && (
-                                            <span className="flex items-center gap-1 truncate">
-                                                <MapPin className="w-3 h-3 flex-shrink-0" />{p.lokasi}
+                                            <span className="inline-flex items-center gap-1 truncate max-w-[220px]">
+                                                <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+                                                <span className="truncate">{p.lokasi}</span>
+                                            </span>
+                                        )}
+                                        {p.tanggapans_count > 0 && (
+                                            <span className="inline-flex items-center gap-1">
+                                                <MessageSquare className="w-3.5 h-3.5" />
+                                                {p.tanggapans_count} tanggapan
                                             </span>
                                         )}
                                     </div>
                                 </div>
 
-                                <div className="flex flex-col items-end gap-2 flex-shrink-0">
-                                    <span className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-full ${s.bg} ${s.text}`}>
+                                <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#18181B]/5">
+                                    <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full ${s.bg} ${s.text}`}>
                                         <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
                                         {s.label}
                                     </span>
-                                    <span className="text-xs text-gray-400 flex items-center gap-1">
-                                        <Calendar className="w-3 h-3" />
-                                        {new Date(p.tanggal_pengaduan).toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' })}
+                                    <span className="text-xs text-[#18181B]/55 inline-flex items-center gap-1">
+                                        <Calendar className="w-3.5 h-3.5" />
+                                        {formatDate(p.tanggal_pengaduan, true)}
                                     </span>
                                 </div>
-                            </Link>
+                            </button>
                         );
                     })}
                 </div>
             )}
 
+            {/* Pagination */}
             {pengaduans?.last_page > 1 && (
-                <div className="flex items-center justify-between bg-white rounded-2xl border border-gray-100 px-5 py-3">
-                    <p className="text-sm text-gray-400">
-                        Halaman <span className="font-semibold text-gray-700">{pengaduans.current_page}</span> dari{' '}
-                        <span className="font-semibold text-gray-700">{pengaduans.last_page}</span>
+                <nav
+                    aria-label="Navigasi halaman pengaduan"
+                    className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white rounded-2xl border border-[#18181B]/10 px-5 py-3.5"
+                >
+                    <p className="text-xs sm:text-sm text-[#18181B]/60">
+                        Halaman <span className="font-bold text-[#18181B]">{pengaduans.current_page}</span> dari{' '}
+                        <span className="font-bold text-[#18181B]">{pengaduans.last_page}</span>
                     </p>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center justify-center gap-1.5">
                         {pengaduans.links.map((link, i) => (
-                            <Link key={i}
+                            <Link
+                                key={i}
                                 href={link.url ?? '#'}
                                 preserveState
-                                className={`flex items-center justify-center min-w-[34px] h-8 px-2 rounded-xl text-sm font-medium transition-all
-                                    ${link.active
-                                        ? 'bg-[#16213E] text-white font-bold'
-                                        : 'text-gray-400 hover:bg-gray-50 hover:text-gray-700'
-                                    }
-                                    ${!link.url ? 'opacity-30 pointer-events-none' : ''}`}
+                                className={`flex items-center justify-center min-w-[34px] h-8 px-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors ${
+                                    link.active
+                                        ? 'bg-[#18181B] text-white font-bold'
+                                        : 'text-[#18181B]/60 hover:bg-[#FAFAFA] hover:text-[#18181B]'
+                                } ${!link.url ? 'opacity-35 pointer-events-none' : ''}`}
                                 dangerouslySetInnerHTML={{ __html: link.label }}
                             />
                         ))}
                     </div>
-                </div>
+                </nav>
             )}
+
+            {/* Native modal dialog for complaint preview */}
+            <dialog
+                ref={dialogRef}
+                closedby="any"
+                aria-labelledby="detail-dialog-title"
+                onClose={() => setSelected(null)}
+                className="w-[calc(100%-2rem)] max-w-2xl rounded-2xl bg-white text-[#18181B] p-0 shadow-2xl border border-[#18181B]/10 backdrop:bg-[#18181B]/50 backdrop:backdrop-blur-xs m-auto"
+            >
+                {selected && (() => {
+                    const s = STATUS[selected.status] ?? STATUS.menunggu;
+                    const kc = KATEGORI_COLOR[selected.kategori] ?? KATEGORI_COLOR.lainnya;
+
+                    return (
+                        <div className="flex flex-col max-h-[85dvh]">
+                            <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-[#18181B]/10">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="text-xs font-mono text-[#18181B]/50">
+                                        {selected.kode_aduan}
+                                    </span>
+                                    <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full ${s.bg} ${s.text}`}>
+                                        <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
+                                        {s.label}
+                                    </span>
+                                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-md capitalize ${kc}`}>
+                                        {selected.kategori}
+                                    </span>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={closeDetail}
+                                    autoFocus
+                                    aria-label="Tutup detail pengaduan"
+                                    className="w-8 h-8 rounded-full hover:bg-[#FAFAFA] flex items-center justify-center text-[#18181B]/60 hover:text-[#18181B] transition-colors flex-shrink-0"
+                                >
+                                    <X className="w-4 h-4" />
+                                </button>
+                            </div>
+
+                            <div className="overflow-y-auto px-5 sm:px-6 py-5 space-y-4">
+                                <h1
+                                    id="detail-dialog-title"
+                                    className="text-lg sm:text-xl font-extrabold text-[#18181B] leading-snug"
+                                >
+                                    {selected.judul}
+                                </h1>
+
+                                {selected.foto_url && (
+                                    <div className="w-full aspect-video rounded-xl overflow-hidden border border-[#18181B]/10 bg-[#FAFAFA]">
+                                        <ComplaintThumbnail src={selected.foto_url} alt={selected.judul} priority />
+                                    </div>
+                                )}
+
+                                <p className="text-sm text-[#18181B]/80 leading-relaxed whitespace-pre-line">
+                                    {selected.isi_laporan || 'Tidak ada deskripsi tambahan.'}
+                                </p>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#18181B]/10 text-xs text-[#18181B]/65">
+                                    <div className="flex items-center gap-2">
+                                        <Avatar user={selected.user} size="sm" />
+                                        <div>
+                                            <p className="text-[11px] text-[#18181B]/45">Pelapor</p>
+                                            <p className="font-semibold text-[#18181B]">{selected.user?.name ?? 'Warga'}</p>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <p className="text-[11px] text-[#18181B]/45">Tanggal Laporan</p>
+                                        <p className="font-semibold text-[#18181B]">{formatDate(selected.tanggal_pengaduan, true)}</p>
+                                    </div>
+                                    {selected.lokasi && (
+                                        <div className="sm:col-span-2">
+                                            <p className="text-[11px] text-[#18181B]/45">Lokasi</p>
+                                            <p className="font-semibold text-[#18181B] flex items-center gap-1.5 mt-0.5">
+                                                <MapPin className="w-3.5 h-3.5 text-[#18181B] flex-shrink-0" />
+                                                {selected.lokasi}
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="px-5 sm:px-6 py-4 bg-[#FAFAFA]/60 border-t border-[#18181B]/10 flex flex-wrap items-center justify-between gap-3">
+                                {canViewFullPage(selected) ? (
+                                    <Link
+                                        href={`/pengaduan/${selected.id}`}
+                                        className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#18181B] text-white text-xs font-bold hover:bg-[#27272A] transition-colors"
+                                    >
+                                        Buka Halaman Detail
+                                        <ArrowRight className="w-3.5 h-3.5" />
+                                    </Link>
+                                ) : isGuest ? (
+                                    <div className="flex flex-wrap items-center justify-between gap-3 w-full">
+                                        <span className="text-xs text-[#18181B]/60">
+                                            Ingin melaporkan masalah di sekitar Anda?
+                                        </span>
+                                        <Link
+                                            href="/login"
+                                            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-bold transition-colors"
+                                        >
+                                            Masuk untuk Melapor
+                                        </Link>
+                                    </div>
+                                ) : (
+                                    <span className="text-xs text-[#18181B]/55">
+                                        {selected.tanggapans_count > 0
+                                            ? `${selected.tanggapans_count} tanggapan petugas tercatat.`
+                                            : 'Menunggu tindak lanjut petugas.'}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    );
+                })()}
+            </dialog>
+        </>
+    );
+
+    if (isGuest) {
+        return (
+            <PublicShell>
+                <Head title="Pengaduan Publik" />
+                {content}
+            </PublicShell>
+        );
+    }
+
+    return (
+        <AppLayout title="Jelajahi Pengaduan">
+            <Head title="Jelajahi Pengaduan" />
+            {content}
         </AppLayout>
     );
 }

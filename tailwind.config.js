@@ -17,10 +17,12 @@ export default {
             },
             colors: {
                 brand: {
-                    navy: '#16213E',
-                    red: '#E63B2E',
-                    'red-light': '#FF5B4B',
-                    paper: '#F8F4EA',
+                    navy: '#43240F',
+                    red: '#FA5C46',
+                    'red-light': '#FF7663',
+                    paper: '#FBF6EC',
+                    lime: '#DDF146',
+                    olive: '#4E5D1A',
                 },
             },
         },

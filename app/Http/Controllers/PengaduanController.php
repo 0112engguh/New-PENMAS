@@ -206,10 +206,12 @@ class PengaduanController extends Controller
     public function publik(Request $request)
     {
         $pengaduans = Pengaduan::with(['user:id,name,avatar'])
-            ->select('id', 'kode_aduan', 'judul', 'kategori', 'status', 'foto', 'lokasi', 'tanggal_pengaduan', 'user_id', 'created_at')
+            ->withCount('tanggapans')
+            ->select('id', 'kode_aduan', 'judul', 'isi_laporan', 'kategori', 'status', 'foto', 'lokasi', 'tanggal_pengaduan', 'user_id', 'created_at')
             ->when($request->search, fn($q) => $q->where(function ($sub) use ($request) {
                 $sub->where('judul', 'like', "%{$request->search}%")
-                    ->orWhere('kode_aduan', 'like', "%{$request->search}%");
+                    ->orWhere('kode_aduan', 'like', "%{$request->search}%")
+                    ->orWhere('lokasi', 'like', "%{$request->search}%");
             }))
             ->when($request->status,   fn($q) => $q->where('status', $request->status))
             ->when($request->kategori, fn($q) => $q->where('kategori', $request->kategori))

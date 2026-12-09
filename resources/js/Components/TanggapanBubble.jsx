@@ -14,7 +14,7 @@ const TIPE_STYLES = {
     masyarakat: {
         bubble: "bg-gray-50 border-gray-100",
         badge: "bg-gray-100 text-gray-500",
-        avatar: "bg-gradient-to-br from-[#16213E] to-[#263866]",
+        avatar: "bg-gradient-to-br from-[#18181B] to-[#263866]",
     },
 };
 

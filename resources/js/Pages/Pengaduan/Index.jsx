@@ -29,7 +29,7 @@ export default function PengaduanIndex({ pengaduans, filters }) {
         {auth.user.role === 'masyarakat' && (
           <Link
             href="/pengaduan/create"
-            className="flex items-center gap-2 bg-[#E63B2E] hover:bg-[#cf3024] text-white px-4 py-2.5 rounded-xl text-sm font-bold shadow-sm transition-colors"
+            className="flex items-center gap-2 bg-[#18181B] hover:bg-[#27272A] text-white px-4 py-2.5 rounded-xl text-sm font-bold shadow-sm transition-colors"
           >
             <Plus className="w-4 h-4" />
             Buat Pengaduan

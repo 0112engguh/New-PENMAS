@@ -85,7 +85,7 @@ export default function UsersIndex({ users, filters }) {
                 </div>
                 <button
                     onClick={() => setShowAdd(true)}
-                    className="flex items-center gap-2 bg-[#E63B2E] hover:bg-[#cf3024] text-white px-4 py-2.5 rounded-xl text-sm font-bold transition-colors shadow-sm"
+                    className="flex items-center gap-2 bg-[#18181B] hover:bg-[#27272A] text-white px-4 py-2.5 rounded-xl text-sm font-bold transition-colors shadow-sm"
                 >
                     <Plus className="w-4 h-4" />
                     Tambah Pengguna
@@ -102,13 +102,13 @@ export default function UsersIndex({ users, filters }) {
                             value={search}
                             onChange={e => setSearch(e.target.value)}
                             onKeyDown={e => e.key === 'Enter' && handleFilter()}
-                            className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#16213E]"
+                            className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                         />
                     </div>
                     <select
                         value={role}
                         onChange={e => setRole(e.target.value)}
-                        className="px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#16213E]"
+                        className="px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                     >
                         <option value="">Semua Role</option>
                         <option value="admin">Admin</option>
@@ -117,7 +117,7 @@ export default function UsersIndex({ users, filters }) {
                     </select>
                     <button
                         onClick={handleFilter}
-                        className="bg-[#16213E] hover:bg-[#1e2d52] text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors"
+                        className="bg-[#18181B] hover:bg-[#27272A] text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors"
                     >
                         Cari
                     </button>
@@ -177,7 +177,7 @@ export default function UsersIndex({ users, filters }) {
                                         <div className="flex items-center gap-1 justify-end">
                                             <button
                                                 onClick={() => openEdit(u)}
-                                                className="p-1.5 text-gray-400 hover:text-[#16213E] hover:bg-[#F8F4EA] rounded-lg transition-colors"
+                                                className="p-1.5 text-gray-400 hover:text-[#18181B] hover:bg-[#FAFAFA] rounded-lg transition-colors"
                                             >
                                                 <Pencil className="w-4 h-4" />
                                             </button>
@@ -207,7 +207,7 @@ export default function UsersIndex({ users, filters }) {
                                     href={link.url || '#'}
                                     preserveState
                                     className={`px-3 py-1.5 text-sm rounded-lg transition-colors
-                                        ${link.active ? 'bg-[#16213E] text-white font-bold' : 'text-gray-600 hover:bg-gray-100'}
+                                        ${link.active ? 'bg-[#18181B] text-white font-bold' : 'text-gray-600 hover:bg-gray-100'}
                                         ${!link.url ? 'opacity-40 pointer-events-none' : ''}`}
                                     dangerouslySetInnerHTML={{ __html: link.label }}
                                 />
@@ -233,7 +233,7 @@ export default function UsersIndex({ users, filters }) {
                                 value={addForm.data[f.field]}
                                 onChange={e => addForm.setData(f.field, e.target.value)}
                                 placeholder={f.placeholder}
-                                className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#16213E]"
+                                className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                             />
                             {addForm.errors[f.field] && (
                                 <p className="text-red-500 text-xs mt-1">{addForm.errors[f.field]}</p>
@@ -245,7 +245,7 @@ export default function UsersIndex({ users, filters }) {
                         <select
                             value={addForm.data.role}
                             onChange={e => addForm.setData('role', e.target.value)}
-                            className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#16213E]"
+                            className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                         >
                             <option value="masyarakat">Masyarakat</option>
                             <option value="petugas">Petugas</option>
@@ -258,7 +258,7 @@ export default function UsersIndex({ users, filters }) {
                             Batal
                         </button>
                         <button type="submit" disabled={addForm.processing}
-                            className="flex-1 px-4 py-2.5 bg-[#16213E] hover:bg-[#1e2d52] text-white rounded-xl text-sm font-semibold transition-colors disabled:opacity-50">
+                            className="flex-1 px-4 py-2.5 bg-[#18181B] hover:bg-[#27272A] text-white rounded-xl text-sm font-semibold transition-colors disabled:opacity-50">
                             {addForm.processing ? 'Menyimpan...' : 'Simpan'}
                         </button>
                     </div>
@@ -273,7 +273,7 @@ export default function UsersIndex({ users, filters }) {
                             type="text"
                             value={editForm.data.name}
                             onChange={e => editForm.setData('name', e.target.value)}
-                            className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#16213E]"
+                            className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                         />
                     </div>
                     <div>
@@ -281,7 +281,7 @@ export default function UsersIndex({ users, filters }) {
                         <select
                             value={editForm.data.role}
                             onChange={e => editForm.setData('role', e.target.value)}
-                            className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#16213E]"
+                            className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                         >
                             <option value="masyarakat">Masyarakat</option>
                             <option value="petugas">Petugas</option>
@@ -293,7 +293,7 @@ export default function UsersIndex({ users, filters }) {
                         <select
                             value={editForm.data.status}
                             onChange={e => editForm.setData('status', e.target.value)}
-                            className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#16213E]"
+                            className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                         >
                             <option value="aktif">Aktif</option>
                             <option value="nonaktif">Non-aktif</option>
@@ -305,7 +305,7 @@ export default function UsersIndex({ users, filters }) {
                             Batal
                         </button>
                         <button type="submit" disabled={editForm.processing}
-                            className="flex-1 px-4 py-2.5 bg-[#16213E] hover:bg-[#1e2d52] text-white rounded-xl text-sm font-semibold transition-colors disabled:opacity-50">
+                            className="flex-1 px-4 py-2.5 bg-[#18181B] hover:bg-[#27272A] text-white rounded-xl text-sm font-semibold transition-colors disabled:opacity-50">
                             {editForm.processing ? 'Menyimpan...' : 'Simpan'}
                         </button>
                     </div>

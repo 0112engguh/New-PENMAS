@@ -24,9 +24,11 @@
     },
     "dependencies": {
         "@heroicons/react": "^2.2.0",
+        "clsx": "^2.1.1",
         "framer-motion": "^12.34.4",
         "lucide-react": "^0.576.0",
         "react-hot-toast": "^2.6.0",
-        "recharts": "^3.7.0"
+        "recharts": "^3.7.0",
+        "tailwind-merge": "^3.7.3"
     }
 }

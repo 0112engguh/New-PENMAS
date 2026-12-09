@@ -21,8 +21,8 @@ Route::get('/', function () {
 
     $recent = \App\Models\Pengaduan::with(['user:id,name,avatar'])
         ->latest()
-        ->take(3)
-        ->get(['id', 'kode_aduan', 'judul', 'status', 'kategori', 'user_id']);
+        ->take(6)
+        ->get(['id', 'kode_aduan', 'judul', 'kategori', 'isi_laporan', 'lokasi', 'foto', 'status', 'user_id', 'created_at']);
 
     return inertia('Welcome', compact('stats', 'recent'));
 });

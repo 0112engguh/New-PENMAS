@@ -32,7 +32,7 @@ export default function PengaduanCreate() {
 
       <div className="max-w-2xl mx-auto">
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="bg-gradient-to-r from-[#16213E] to-[#1e2d52] px-6 py-5">
+          <div className="bg-gradient-to-r from-[#18181B] to-[#27272A] px-6 py-5">
             <h2 className="text-lg font-bold text-white">Form Pengaduan Masyarakat</h2>
             <p className="text-white/70 text-sm mt-0.5">Sampaikan keluhan atau masukan Anda kepada kami</p>
           </div>
@@ -54,7 +54,7 @@ export default function PengaduanCreate() {
                 value={data.judul}
                 onChange={e => setData('judul', e.target.value)}
                 placeholder="Contoh: Jalan Rusak di RT 05 RW 02"
-                className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#16213E] focus:border-transparent"
+                className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#18181B] focus:border-transparent"
               />
               {errors.judul && <p className="text-red-500 text-xs mt-1">{errors.judul}</p>}
             </div>
@@ -72,7 +72,7 @@ export default function PengaduanCreate() {
                     className={`
                       py-2 px-2 text-xs font-medium rounded-lg border-2 transition-all capitalize
                       ${data.kategori === kat
-                        ? 'border-[#E63B2E] bg-[#E63B2E]/10 text-[#E63B2E] font-bold'
+                        ? 'border-[#18181B] bg-[#18181B]/10 text-[#18181B] font-bold'
                         : 'border-gray-200 text-gray-600 hover:border-gray-300'}
                     `}
                   >
@@ -92,7 +92,7 @@ export default function PengaduanCreate() {
                 value={data.isi_laporan}
                 onChange={e => setData('isi_laporan', e.target.value)}
                 placeholder="Jelaskan secara detail mengenai pengaduan Anda. Sertakan waktu kejadian, lokasi spesifik, dan dampak yang ditimbulkan..."
-                className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#16213E] resize-none"
+                className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#18181B] resize-none"
               />
               <div className="flex justify-between mt-1">
                 {errors.isi_laporan && <p className="text-red-500 text-xs">{errors.isi_laporan}</p>}
@@ -109,7 +109,7 @@ export default function PengaduanCreate() {
                   value={data.lokasi}
                   onChange={e => setData('lokasi', e.target.value)}
                   placeholder="Jl. Merdeka No. 10, Kelurahan..."
-                  className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#16213E]"
+                  className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                 />
               </div>
             </div>
@@ -119,7 +119,7 @@ export default function PengaduanCreate() {
               <label className={`
                 flex flex-col items-center justify-center border-2 border-dashed rounded-xl cursor-pointer
                 transition-colors overflow-hidden
-                ${preview ? 'border-[#16213E]/40 bg-[#F8F4EA]' : 'border-gray-200 hover:border-[#16213E]/30 hover:bg-gray-50'}
+                ${preview ? 'border-[#18181B]/40 bg-[#FAFAFA]' : 'border-gray-200 hover:border-[#18181B]/30 hover:bg-gray-50'}
               `}>
                 {preview ? (
                   <div className="relative w-full">
@@ -149,7 +149,7 @@ export default function PengaduanCreate() {
               <button
                 type="submit"
                 disabled={processing}
-                className="flex-1 px-6 py-3 bg-[#E63B2E] hover:bg-[#cf3024] disabled:opacity-50 text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2 shadow-sm"
+                className="flex-1 px-6 py-3 bg-[#18181B] hover:bg-[#27272A] disabled:opacity-50 text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2 shadow-sm"
               >
                 <FileText className="w-4 h-4" />
                 {processing ? 'Mengirim...' : 'Kirim Pengaduan'}

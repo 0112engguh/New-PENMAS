@@ -1,798 +1,860 @@
-import { Link } from '@inertiajs/react';
-import { useState, useEffect, useRef } from 'react';
+import { Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 import {
-    ClipboardList, ArrowRight, Shield, Users, CheckCircle,
-    MessageSquare, Bell, Zap, Star, ChevronRight, MapPin, Camera, FileText,
-    TrendingUp, Clock, Award
+    Menu, X, Plus, Minus, ArrowRight, CheckCircle2,
+    ShieldCheck, Clock, MessageSquareText, Eye, Sparkles,
+    MapPin, Send, Instagram, Youtube, Globe
 } from 'lucide-react';
-import ApplicationLogo from '@/Components/ApplicationLogo';
 
-/* ─── Mock data shown when no real rows ─── */
-const mockRows = [
-    { kode_aduan: 'ADU-2025-001', judul: 'Jalan berlubang depan SDN 02 Merdeka', status: 'selesai',   kategori: 'Infrastruktur' },
-    { kode_aduan: 'ADU-2025-002', judul: 'Lampu jalan padam di RT 07 / RW 03',    status: 'diproses', kategori: 'Penerangan'   },
-    { kode_aduan: 'ADU-2025-003', judul: 'Tumpukan sampah di Jl. Bougenville',    status: 'menunggu', kategori: 'Kebersihan'   },
+const CATEGORIES = [
+    {
+        id: 'infrastruktur',
+        tag: 'PRIORITAS',
+        code: 'INF',
+        codeBg: 'bg-[#FF7A2F]',
+        bg: 'bg-[#009999]',
+        title: 'Infrastruktur & Jalan',
+        desc: 'Jalan berlubang, trotoar rusak, jembatan, hingga drainase tersumbat.',
+        illustration: (
+            <svg viewBox="0 0 240 160" className="w-full h-full" aria-hidden="true">
+                <circle cx="120" cy="80" r="56" fill="#00B2B2" opacity="0.45" />
+                <path d="M55 130 L102 42 L138 42 L185 130 Z" fill="#2A3439" />
+                <path d="M118 48 L122 48 L124 68 L116 68 Z M115 78 L125 78 L127 100 L113 100 Z M112 110 L128 110 L130 128 L110 128 Z" fill="#FFD166" />
+                <path d="M40 130 H200" stroke="#E0F2F1" strokeWidth="4" strokeLinecap="round" />
+                <circle cx="170" cy="54" r="14" fill="#DDF146" />
+                <path d="M165 54 L169 58 L176 50" stroke="#43240F" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            </svg>
+        ),
+    },
+    {
+        id: 'kebersihan',
+        tag: 'POPULER',
+        code: 'KBR',
+        codeBg: 'bg-[#F59E0B]',
+        bg: 'bg-gradient-to-br from-[#F59E0B] to-[#D97706]',
+        title: 'Kebersihan & Sampah',
+        desc: 'Tumpukan sampah liar, TPS penuh, dan pembersihan saluran lingkungan.',
+        illustration: (
+            <svg viewBox="0 0 240 160" className="w-full h-full" aria-hidden="true">
+                <circle cx="120" cy="82" r="54" fill="#FDE68A" opacity="0.25" />
+                <rect x="84" y="54" width="72" height="76" rx="10" fill="#FFFBEB" />
+                <rect x="76" y="42" width="88" height="14" rx="7" fill="#43240F" />
+                <rect x="106" y="34" width="28" height="8" rx="4" fill="#43240F" />
+                <path d="M102 72 V112 M120 72 V112 M138 72 V112" stroke="#D97706" strokeWidth="4" strokeLinecap="round" />
+                <circle cx="176" cy="48" r="10" fill="#DDF146" />
+                <circle cx="64" cy="112" r="7" fill="#FFFBEB" opacity="0.7" />
+            </svg>
+        ),
+    },
+    {
+        id: 'penerangan',
+        tag: 'AKTIF',
+        code: 'PJU',
+        codeBg: 'bg-[#EC4899]',
+        bg: 'bg-gradient-to-br from-[#9D174D] to-[#DB2777]',
+        title: 'Penerangan Jalan',
+        desc: 'Lampu jalan padam, tiang miring, atau area gelap rawan kecelakaan.',
+        illustration: (
+            <svg viewBox="0 0 240 160" className="w-full h-full" aria-hidden="true">
+                <polygon points="120,58 72,140 168,140" fill="#FDE047" opacity="0.24" />
+                <path d="M92 135 V48 Q92 34 106 34 H134" stroke="#FFF1F2" strokeWidth="6" strokeLinecap="round" fill="none" />
+                <ellipse cx="134" cy="42" rx="18" ry="8" fill="#FFF1F2" />
+                <circle cx="134" cy="48" r="7" fill="#FDE047" />
+                <circle cx="66" cy="52" r="4" fill="#FBCFE8" opacity="0.7" />
+                <circle cx="178" cy="70" r="5" fill="#FBCFE8" opacity="0.6" />
+            </svg>
+        ),
+    },
+    {
+        id: 'air',
+        tag: 'CEPAT',
+        code: 'AIR',
+        codeBg: 'bg-[#84CC16]',
+        bg: 'bg-gradient-to-br from-[#7C3AED] to-[#A855F7]',
+        title: 'Air & Sanitasi',
+        desc: 'Pipa PDAM bocor, air keruh, atau gangguan pasokan air bersih warga.',
+        illustration: (
+            <svg viewBox="0 0 240 160" className="w-full h-full" aria-hidden="true">
+                <circle cx="120" cy="84" r="52" fill="#DDD6FE" opacity="0.22" />
+                <path d="M120 32 C120 32 154 74 154 98 C154 117 139 132 120 132 C101 132 86 117 86 98 C86 74 120 32 120 32 Z" fill="#E0F2FE" />
+                <path d="M104 96 C104 107 111 115 120 117" stroke="#7C3AED" strokeWidth="4" strokeLinecap="round" fill="none" />
+                <circle cx="164" cy="54" r="9" fill="#DDF146" />
+            </svg>
+        ),
+    },
+    {
+        id: 'keamanan',
+        tag: 'SIAGA',
+        code: 'KMT',
+        codeBg: 'bg-[#FB7185]',
+        bg: 'bg-[#F5D000]',
+        title: 'Keamanan & Ketertiban',
+        desc: 'Gangguan ketertiban umum, parkir liar, dan fasilitas keamanan lingkungan.',
+        illustration: (
+            <svg viewBox="0 0 240 160" className="w-full h-full" aria-hidden="true">
+                <circle cx="120" cy="80" r="54" fill="#FEF08A" opacity="0.6" />
+                <path d="M120 34 L158 50 V82 C158 108 140 124 120 132 C100 124 82 108 82 82 V50 Z" fill="#43240F" />
+                <path d="M107 82 L116 91 L135 71" stroke="#DDF146" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            </svg>
+        ),
+    },
+    {
+        id: 'fasilitas',
+        tag: 'PUBLIK',
+        code: 'FAS',
+        codeBg: 'bg-[#F43F5E]',
+        bg: 'bg-[#1D7888]',
+        title: 'Fasilitas Umum',
+        desc: 'Kerusakan taman kota, halte, sekolah, puskesmas, dan ruang publik.',
+        illustration: (
+            <svg viewBox="0 0 240 160" className="w-full h-full" aria-hidden="true">
+                <circle cx="120" cy="82" r="52" fill="#5EEAD4" opacity="0.2" />
+                <rect x="64" y="88" width="112" height="12" rx="4" fill="#FBF6EC" />
+                <rect x="72" y="66" width="96" height="16" rx="4" fill="#DDF146" />
+                <path d="M78 100 V124 M162 100 V124 M86 82 V88 M154 82 V88" stroke="#FBF6EC" strokeWidth="5" strokeLinecap="round" />
+                <circle cx="170" cy="48" r="10" fill="#FA5C46" />
+            </svg>
+        ),
+    },
 ];
 
-const STATUS_STYLE = {
-    menunggu: { dot: 'bg-yellow-400', pill: 'text-yellow-700 bg-yellow-50 border border-yellow-200' },
-    diproses: { dot: 'bg-blue-500',   pill: 'text-blue-700   bg-blue-50   border border-blue-200'   },
-    selesai:  { dot: 'bg-green-500',  pill: 'text-green-700  bg-green-50  border border-green-200'  },
-    ditolak:  { dot: 'bg-[#E63B2E]',  pill: 'text-[#E63B2E]  bg-[#E63B2E]/10 border border-[#E63B2E]/20' },
+const FEATURES = [
+    {
+        bg: 'bg-[#DDF146]',
+        icon: Send,
+        num: '01',
+        title: 'Lapor Cepat 3 Langkah',
+        desc: 'Unggah foto bukti, tandai lokasi, dan kirim pengaduan hanya dalam hitungan detik.',
+    },
+    {
+        bg: 'bg-[#FCDCC3]',
+        icon: Clock,
+        num: '02',
+        title: 'Pantau Progres Real-Time',
+        desc: 'Dapatkan pembaruan status saat aduan diverifikasi, diproses petugas, hingga tuntas.',
+    },
+    {
+        bg: 'bg-[#FDC7C0]',
+        icon: MessageSquareText,
+        num: '03',
+        title: 'Tanggapan Resmi Petugas',
+        desc: 'Komunikasi dua arah langsung dengan petugas lapangan disertai bukti foto penanganan.',
+    },
+    {
+        bg: 'bg-[#CCE6D0]',
+        icon: Eye,
+        num: '04',
+        title: 'Transparan & Terbuka',
+        desc: 'Semua laporan publik dapat dipantau warga untuk mengawal perbaikan lingkungan bersama.',
+    },
+];
+
+const FAQS = [
+    {
+        q: 'Apa itu Lapor Warga?',
+        a: 'Lapor Warga adalah platform pengaduan masyarakat terpadu untuk melaporkan kerusakan fasilitas umum, infrastruktur, kebersihan, dan layanan publik secara cepat dan transparan.',
+    },
+    {
+        q: 'Bagaimana cara membuat pengaduan baru?',
+        a: 'Daftar atau masuk ke akun Anda, klik tombol "Buat Pengaduan", pilih kategori masalah, unggah foto bukti serta lokasi kejadian, lalu kirim laporan.',
+    },
+    {
+        q: 'Apakah identitas pelapor aman dan terjaga?',
+        a: 'Ya. Data pribadi pelapor dilindungi sistem dan hanya digunakan untuk keperluan verifikasi serta penyampaian tindak lanjut resmi dari petugas.',
+    },
+    {
+        q: 'Berapa lama waktu respons petugas?',
+        a: 'Laporan yang masuk akan diverifikasi oleh petugas dalam waktu kurang dari 24 jam kerja sebelum diteruskan ke tim penanganan lapangan.',
+    },
+    {
+        q: 'Bagaimana cara memantau status laporan saya?',
+        a: 'Setiap laporan memiliki kode aduan unik (seperti ADU-2026-001). Anda dapat memantau status Menunggu, Diproses, hingga Selesai di halaman Dashboard atau Laporan Publik.',
+    },
+    {
+        q: 'Apakah layanan ini dikenakan biaya?',
+        a: 'Tidak. Seluruh layanan pelaporan, pemantauan progres, hingga tanggapan petugas 100% gratis untuk seluruh warga.',
+    },
+    {
+        q: 'Siapa saja yang dapat menggunakan layanan ini?',
+        a: 'Seluruh warga masyarakat dapat membuat akun dan melaporkan kendala di lingkungan sekitar, sementara petugas dan admin mengelola tindak lanjutnya.',
+    },
+];
+
+const STATUS_BADGE = {
+    menunggu: { label: 'Menunggu', cls: 'bg-amber-100 text-amber-800' },
+    diproses: { label: 'Diproses', cls: 'bg-sky-100 text-sky-800' },
+    selesai: { label: 'Selesai', cls: 'bg-[#DDF146] text-[#43240F]' },
+    ditolak: { label: 'Ditolak', cls: 'bg-rose-100 text-rose-800' },
 };
 
-/* ─── Animated counter hook ─── */
-function useCounter(target, duration = 1200, started = false) {
-    const [val, setVal] = useState(0);
-    useEffect(() => {
-        if (!started || target === 0) { setVal(target); return; }
-        let start = null;
-        const step = (ts) => {
-            if (!start) start = ts;
-            const p = Math.min((ts - start) / duration, 1);
-            setVal(Math.floor(p * target));
-            if (p < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-    }, [target, started]);
-    return val;
-}
-
-/* ─── Hero SVG scene ─── */
-function HeroScene({ phase }) {
-    return (
-        <svg
-            className="w-full h-full"
-            viewBox="0 0 1400 700"
-            preserveAspectRatio="xMidYMax slice"
-            aria-label="Ilustrasi kampung dengan kantor kelurahan, pos pengaduan, dan warga"
-        >
-            <defs>
-                <pattern id="tiles" width="8" height="9" patternUnits="userSpaceOnUse">
-                    <path d="M4 0V9M0 9H8" style={{ stroke: 'var(--ink)', strokeWidth: '.9', fill: 'none' }} />
-                </pattern>
-                <pattern id="brick" width="14" height="22" patternUnits="userSpaceOnUse">
-                    <path d="M0 11H14M7 0V11M0 11V22" style={{ stroke: 'var(--ink)', strokeWidth: '.8', fill: 'none', opacity: '.7' }} />
-                </pattern>
-                <pattern id="stripeRed" width="20" height="30" patternUnits="userSpaceOnUse">
-                    <rect width="10" height="30" style={{ fill: 'var(--red)' }} />
-                </pattern>
-                <radialGradient id="glowG">
-                    <stop offset="0" style={{ stopColor: 'var(--glow)' }} />
-                    <stop offset="1" style={{ stopColor: 'var(--glow)', stopOpacity: 0 }} />
-                </radialGradient>
-                <g id="person">
-                    <path className="scene-l" d="M-4 -17 L-5 0 M4 -17 L5 0" />
-                    <path d="M-8 -17 Q-10 -33 -5 -38 H5 Q10 -33 8 -17 Z" style={{ fill: 'currentColor', stroke: 'var(--ink)', strokeWidth: '1.4', strokeLinejoin: 'round' }} />
-                    <path className="scene-l" d="M-7 -36 L-9 -24" />
-                    <circle className="scene-f" cx="0" cy="-43" r="5" />
-                    <path d="M-5.2 -43.5 Q-5 -50 0 -50 Q5 -50 5.2 -43.5 Q0 -46.5 -5.2 -43.5Z" style={{ fill: 'var(--ink)' }} />
-                </g>
-            </defs>
-
-            <g>
-                {/* Sky */}
-                <g>
-                    <g className="scene-sun">
-                        <circle className="scene-glow" cx="1210" cy="118" r="95" fill="url(#glowG)" />
-                        <circle className="scene-f" cx="1210" cy="118" r="30" />
-                    </g>
-                    <g className="scene-moon">
-                        <path className="scene-f" d="M1210 88 a30 30 0 1 0 0 60 a22 22 0 1 1 0 -60z" />
-                    </g>
-                </g>
-
-                {/* Clouds */}
-                <g transform="translate(0 80)"><g className="scene-cloud" style={{ '--dur': '130s', '--delay': '-20s' }}><g className="scene-lt"><path d="M22 0H210" /><path d="M60 12H150" /><path d="M22 0C6 0 6 -15 20 -15C27 -15 29 -8 25 -6" /></g></g></g>
-                <g transform="translate(0 150)"><g className="scene-cloud" style={{ '--dur': '170s', '--delay': '-95s' }}><g className="scene-lt"><path d="M22 0H150" /><path d="M50 11H190" /><path d="M22 0C8 0 8 -13 20 -13C26 -13 28 -7 24 -5" /></g></g></g>
-                <g transform="translate(0 46)"><g className="scene-cloud" style={{ '--dur': '190s', '--delay': '-140s' }}><g className="scene-lt"><path d="M22 0H120" /><path d="M40 10H190" /><path d="M22 0C8 0 8 -13 20 -13C26 -13 28 -7 24 -5" /></g></g></g>
-
-                {/* Background hills */}
-                <path className="scene-lt" style={{ opacity: '.55' }} d="M-10 340 Q80 270 170 320 T330 300 T500 320 T640 290 T800 330 T960 290 T1120 320 T1260 285 T1410 320" />
-
-                {/* Power cables */}
-                <path className="scene-lt" d="M668 246 Q330 336 -10 238" />
-                <path className="scene-lt" d="M668 262 Q330 352 -10 258" />
-                <path className="scene-lt" d="M703 246 Q1050 336 1410 238" />
-                <path className="scene-lt" d="M703 262 Q1050 352 1410 258" />
-
-                {/* Tree */}
-                <path className="scene-f" d="M672 336 L670 500 H692 L688 336Z" />
-                <g className="scene-canopy">
-                    <path className="scene-f" d="M610 332 C590 312 598 280 626 280 C626 252 668 244 684 262 C700 236 744 248 740 280 C762 286 760 322 736 332 Z" />
-                    <path className="scene-lt" d="M630 300 q8 -8 16 0 M660 270 q8 -8 16 0 M700 290 q8 -8 16 0 M640 320 q8 -8 16 0 M706 318 q8 -8 16 0 M668 300 q8 -8 16 0" />
-                </g>
-
-                {/* Building A: TOKO */}
-                <g>
-                    <polygon className="scene-f" points="22,332 348,332 304,284 66,284" />
-                    <polygon style={{ fill: 'none', stroke: 'none' }} fill="url(#tiles)" points="22,332 348,332 304,284 66,284" />
-                    <rect className="scene-f" x="62" y="277" width="246" height="7" rx="2" />
-                    <rect className="scene-f" x="50" y="332" width="270" height="62" />
-                    <rect className="scene-f scene-win" x="76" y="344" width="72" height="38" />
-                    <rect className="scene-f scene-win" x="222" y="344" width="72" height="38" />
-                    <rect className="scene-f" x="158" y="347" width="54" height="32" />
-                    <text className="scene-sign" x="185" y="361">TOKO</text>
-                    <text className="scene-sign" x="185" y="373">MAKMUR</text>
-                    <polygon className="scene-f" points="38,394 332,394 324,412 46,412" />
-                    <rect className="scene-f" x="50" y="412" width="270" height="88" />
-                    <rect className="scene-f" x="76" y="424" width="104" height="76" />
-                    <rect className="scene-f scene-win" x="206" y="436" width="92" height="64" />
-                    <path className="scene-lt" d="M206 457H298M206 479H298" />
-                </g>
-
-                {/* Building B: KELURAHAN */}
-                <g>
-                    <polygon className="scene-f" points="346,346 652,346 604,300 394,300" />
-                    <polygon className="scene-f" points="430,300 568,300 536,262 462,262" />
-                    <rect className="scene-f" x="456" y="255" width="86" height="7" rx="2" />
-                    <path className="scene-l" d="M499 255 V199" />
-                    <g className="scene-flag">
-                        <path style={{ fill: 'var(--red)', stroke: 'var(--ink)', strokeWidth: '1.2', strokeLinejoin: 'round' }} d="M499 201 h46 v10 h-46z" />
-                        <path className="scene-f" d="M499 211 h46 v10 h-46z" />
-                    </g>
-                    <rect className="scene-f" x="360" y="346" width="284" height="6" />
-                    <rect className="scene-f" x="370" y="352" width="262" height="148" />
-                    <rect className="scene-f" x="452" y="357" width="96" height="22" />
-                    <text className="scene-sign" x="500" y="372" style={{ fontSize: '11px' }}>KELURAHAN</text>
-                    <circle className="scene-f" cx="500" cy="393" r="8" />
-                    <rect className="scene-f scene-win" x="400" y="418" width="30" height="52" />
-                    <rect className="scene-f scene-win" x="560" y="418" width="30" height="52" />
-                    <rect className="scene-f" x="470" y="414" width="60" height="86" />
-                    <path className="scene-lt" d="M500 414V500M476 424h18v30h-18z M506 424h18v30h-18z" />
-                    <rect className="scene-f" x="376" y="490" width="256" height="10" />
-                </g>
-
-                {/* Building C: POS PENGADUAN */}
-                <g>
-                    <polygon className="scene-f" points="708,342 1042,342 996,294 754,294" />
-                    <rect className="scene-f" x="750" y="287" width="250" height="7" rx="2" />
-                    <path className="scene-l" d="M1000 294 V258" />
-                    <path style={{ fill: 'var(--red)', stroke: 'var(--ink)', strokeWidth: '1.2', strokeLinejoin: 'round' }} d="M1000 259 h26 v6 h-26z" />
-                    <path className="scene-f" d="M1000 265 h26 v6 h-26z" />
-                    <rect className="scene-f" x="716" y="342" width="318" height="6" />
-                    <rect className="scene-f" x="728" y="348" width="298" height="152" />
-                    <rect className="scene-f" x="770" y="356" width="214" height="28" />
-                    <text className="scene-sign" x="896" y="374" style={{ fontSize: '12px' }}>POS PENGADUAN WARGA</text>
-                    <polygon className="scene-f" points="718,392 1036,392 1026,412 728,412" />
-                    <polygon style={{ fill: 'url(#stripeRed)', stroke: 'none', opacity: '.9' }} points="718,392 1036,392 1026,412 728,412" />
-                    <rect className="scene-f" x="748" y="420" width="150" height="50" />
-                    <rect className="scene-f scene-win" x="944" y="418" width="64" height="82" />
-                    <path className="scene-lt" d="M976 418V500M950 428h20v30h-20z M982 428h20v30h-20z" />
-                </g>
-
-                {/* Building D: WARKOP */}
-                <g>
-                    <polygon className="scene-f" points="1046,352 1396,352 1350,312 1092,312" />
-                    <rect className="scene-f" x="1088" y="305" width="266" height="7" rx="2" />
-                    <rect className="scene-f" x="1054" y="352" width="334" height="6" />
-                    <rect className="scene-f" x="1066" y="358" width="312" height="142" />
-                    <rect className="scene-f" x="1096" y="366" width="128" height="24" />
-                    <text className="scene-sign" x="1160" y="382" style={{ fontSize: '10px' }}>WARKOP PAK EKO</text>
-                    <rect className="scene-f scene-win" x="1090" y="404" width="150" height="58" />
-                    <path className="scene-lt" d="M1090 428H1240" />
-                    <rect className="scene-f" x="1262" y="410" width="60" height="90" />
-                    <path className="scene-lt" d="M1292 410V500M1268 420h18v30h-18z M1298 420h18v30h-18z" />
-                    <rect className="scene-f scene-win" x="1334" y="414" width="36" height="44" />
-                </g>
-
-                {/* Street */}
-                <path className="scene-l" d="M0 500H1400" />
-                <path className="scene-lt" d="M0 524H1400" />
-
-                {/* Bench + cat */}
-                <g>
-                    <rect className="scene-f" x="766" y="506" width="84" height="6" />
-                    <path className="scene-l" d="M772 512v8M844 512v8" />
-                    <rect style={{ fill: 'var(--red)', stroke: 'var(--ink)', strokeWidth: '1.2', strokeLinejoin: 'round' }} x="770" y="501" width="76" height="5" />
-                    <g className="scene-cat">
-                        <ellipse className="scene-f" cx="808" cy="494" rx="13" ry="7" />
-                    </g>
-                    <circle className="scene-f" cx="823" cy="490" r="5.5" />
-                    <path className="scene-f" d="M819 486 l1.5 -6 l4 4z M825 485 l3 -5 l2 6z" />
-                </g>
-
-                {/* Kotak aduan */}
-                <g>
-                    <rect className="scene-f" x="899" y="486" width="9" height="34" />
-                    <rect className="scene-f" x="891" y="517" width="25" height="5" />
-                    <rect className="scene-f" x="884" y="456" width="40" height="30" rx="2" />
-                    <path style={{ fill: 'none', stroke: 'var(--red)', strokeWidth: '1.8', strokeLinecap: 'round' }} d="M893 464H915" />
-                    <text className="scene-sign" x="904" y="480" style={{ fontSize: '8px', fill: 'var(--red)' }}>ADUAN</text>
-                </g>
-
-                {/* Walking people */}
-                <g transform="translate(0 521)"><g className="scene-walk" style={{ '--dur': '46s', '--delay': '-14s' }}><g className="scene-bob"><use href="#person" style={{ color: '#3f6ea8' }} /></g></g></g>
-                <g transform="translate(0 516)"><g className="scene-walk scene-left" style={{ '--dur': '54s', '--delay': '-31s' }}><g className="scene-bob" style={{ animationDelay: '-.3s' }}><g transform="scale(-1 1)"><use href="#person" style={{ color: '#8a4f7d' }} /></g></g></g></g>
-                <g transform="translate(0 520)"><g className="scene-walk" style={{ '--dur': '62s', '--delay': '-48s' }}><g className="scene-bob" style={{ animationDelay: '-.5s' }}><use href="#person" style={{ color: '#3d8b6e' }} /></g></g></g>
-
-                {/* Canal */}
-                <rect className="scene-f" x="-5" y="560" width="1410" height="22" />
-                <rect style={{ fill: 'url(#brick)', stroke: 'none' }} x="-5" y="560" width="1410" height="22" />
-                <rect style={{ fill: 'var(--water)', stroke: 'none' }} x="0" y="582" width="1400" height="118" />
-
-                {/* Ripples */}
-                <g className="scene-lt">
-                    <path className="scene-ripple" style={{ '--d': '0s' }} d="M60 604h46" />
-                    <path className="scene-ripple" style={{ '--d': '1s' }} d="M210 626h60" />
-                    <path className="scene-ripple" style={{ '--d': '.5s' }} d="M560 640h70" />
-                    <path className="scene-ripple" style={{ '--d': '1.6s' }} d="M900 650h60" />
-                    <path className="scene-ripple" style={{ '--d': '1.2s' }} d="M1080 606h44" />
-                </g>
-
-                {/* Boat */}
-                <g transform="translate(0 642)"><g className="scene-boat"><g className="scene-boatin">
-                    <path className="scene-l" d="M8 -36 L-14 26" />
-                    <path className="scene-f" d="M0 -6 H116 Q108 10 84 10 H28 Q8 10 0 -6Z" />
-                    <path className="scene-lt" d="M6 0H110" />
-                    <g transform="translate(20 -6) scale(.85)"><use href="#person" style={{ color: '#7a5c3a' }} /></g>
-                </g></g></g>
-            </g>
-        </svg>
-    );
-}
-
 export default function Welcome({ auth, stats = {}, recent = [] }) {
-    const s = {
-        total:          stats?.total          ?? 0,
-        selesai:        stats?.selesai        ?? 0,
-        total_pengguna: stats?.total_pengguna ?? 0,
-        respons:        stats?.respons        ?? '<24 Jam',
-    };
-    const rate = s.total > 0 ? Math.round((s.selesai / s.total) * 100) : 0;
-    const safeRecent  = Array.isArray(recent) ? recent : [];
-    const displayRows = safeRecent.length > 0 ? safeRecent : mockRows;
+    const [email, setEmail] = useState('');
+    const [subscribed, setSubscribed] = useState(false);
 
-    const [scrolled, setScrolled]           = useState(false);
-    const [phase, setPhase]                 = useState('day');
-    const [phaseOverride, setPhaseOverride] = useState(null);
-    const [statsVisible, setStatsVisible]   = useState(false);
-    const statsRef = useRef(null);
+    const isLoggedIn = Boolean(auth?.user);
+    const totalAduan = stats?.total ?? 0;
+    const selesaiAduan = stats?.selesai ?? 0;
 
-    useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 20);
-        window.addEventListener('scroll', onScroll);
-        return () => window.removeEventListener('scroll', onScroll);
-    }, []);
-
-    useEffect(() => {
-        const getPhase = () => {
-            const h = new Date().getHours();
-            if (h >= 5 && h < 15) return 'day';
-            if (h >= 15 && h < 18) return 'dusk';
-            return 'night';
-        };
-        setPhase(phaseOverride ?? getPhase());
-        const t = setInterval(() => {
-            if (!phaseOverride) setPhase(getPhase());
-        }, 60000);
-        return () => clearInterval(t);
-    }, [phaseOverride]);
-
-    useEffect(() => {
-        const obs = new IntersectionObserver(
-            ([e]) => { if (e.isIntersecting) setStatsVisible(true); },
-            { threshold: 0.3 }
-        );
-        if (statsRef.current) obs.observe(statsRef.current);
-        return () => obs.disconnect();
-    }, []);
-
-    const cyclePhase = () => {
-        const cycles = [null, 'day', 'dusk', 'night'];
-        const idx = cycles.indexOf(phaseOverride);
-        setPhaseOverride(cycles[(idx + 1) % cycles.length]);
+    const handleSubscribe = (e) => {
+        e.preventDefault();
+        if (!email.trim()) return;
+        setSubscribed(true);
+        setEmail('');
     };
 
-    const cTotal = useCounter(s.total, 1400, statsVisible);
-    const cUser  = useCounter(s.total_pengguna, 1400, statsVisible);
-    const cRate  = useCounter(rate, 1400, statsVisible);
+    const previewRows = recent.length > 0 ? recent.slice(0, 2) : [
+        { kode_aduan: 'ADU-2026-014', judul: 'Perbaikan lampu jalan Jl. Merdeka', status: 'selesai' },
+        { kode_aduan: 'ADU-2026-019', judul: 'Drainase tersumbat depan SDN 02', status: 'diproses' },
+    ];
 
-    const phaseLabel = { day: '🌤 Siang', dusk: '🌅 Sore', night: '🌙 Malam' };
-    const clockTime  = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
-
-    const cssVars = {
-        day:   { '--bg': '#F8F4EA', '--paper': '#FDFBF5', '--ink': '#16213E', '--water': '#C8DFE0', '--red': '#E63B2E', '--glow': 'rgba(255,214,140,.65)', '--winfill': '#FDFBF5' },
-        dusk:  { '--bg': '#F6E3CD', '--paper': '#FCEFDC', '--ink': '#16213E', '--water': '#C8BFB5', '--red': '#E63B2E', '--glow': 'rgba(255,140,80,.6)',  '--winfill': '#FBE0AE' },
-        night: { '--bg': '#16213E', '--paper': '#1E2C4F', '--ink': '#F8F4EA', '--water': '#121B33', '--red': '#FF5B4B', '--glow': 'rgba(170,195,255,.28)', '--winfill': '#F3D37A' },
+    const CATEGORY_META = {
+        infrastruktur: CATEGORIES[0],
+        kebersihan: CATEGORIES[1],
+        penerangan: CATEGORIES[2],
+        air: CATEGORIES[3],
+        keamanan: CATEGORIES[4],
+        fasilitas: CATEGORIES[5],
     };
 
-    const isNightHero = phase === 'night' && !scrolled;
+    const getCategoryMeta = (kategori = '') => {
+        const key = String(kategori).toLowerCase();
+        if (key.includes('jalan') || key.includes('infra')) return CATEGORY_META.infrastruktur;
+        if (key.includes('sampah') || key.includes('bersih')) return CATEGORY_META.kebersihan;
+        if (key.includes('lampu') || key.includes('terang')) return CATEGORY_META.penerangan;
+        if (key.includes('air') || key.includes('sanitasi')) return CATEGORY_META.air;
+        if (key.includes('aman') || key.includes('tertib')) return CATEGORY_META.keamanan;
+        return CATEGORY_META.fasilitas;
+    };
+
+    const latestComplaints = recent.length > 0
+        ? recent.slice(0, 6).map((item, idx) => {
+            const meta = getCategoryMeta(item.kategori);
+            const st = STATUS_BADGE[item.status] ?? STATUS_BADGE.menunggu;
+            return {
+                id: item.id ?? idx,
+                href: isLoggedIn && item.id ? route('pengaduan.show', item.id) : route('pengaduan.publik'),
+                tag: st.label.toUpperCase(),
+                tagCls: st.cls,
+                code: item.kategori || item.kode_aduan || meta.code,
+                codeBg: meta.codeBg,
+                bg: meta.bg,
+                fotoUrl: item.foto_url,
+                illustration: meta.illustration,
+                title: item.judul,
+                desc: item.isi_laporan || item.lokasi || `Kode aduan ${item.kode_aduan}`,
+            };
+        })
+        : CATEGORIES.map((cat) => ({
+            id: cat.id,
+            href: route('pengaduan.publik'),
+            tag: cat.tag,
+            tagCls: 'bg-white/95 text-[#43240F]',
+            code: cat.code,
+            codeBg: cat.codeBg,
+            bg: cat.bg,
+            fotoUrl: null,
+            illustration: cat.illustration,
+            title: cat.title,
+            desc: cat.desc,
+        }));
 
     return (
-        <div className="min-h-screen bg-white text-[#16213E] overflow-x-hidden">
-            <style>{`
-                .nav-glass {
-                    background: rgba(255,255,255,0.86);
-                    backdrop-filter: blur(20px) saturate(1.8);
-                    -webkit-backdrop-filter: blur(20px) saturate(1.8);
-                    border-bottom: 1px solid rgba(22,33,62,0.08);
-                }
-                .nav-link { font-size: .875rem; font-weight: 600; color: #16213E; opacity: .7; transition: color .2s, opacity .2s; }
-                .nav-link:hover { color: #E63B2E; opacity: 1; }
+        <>
+            <Head title="Lapor Warga — Layanan Aspirasi & Pengaduan Masyarakat" />
 
-                .hero-wrap {
-                    background: var(--bg);
-                    color: var(--ink);
-                    transition: background .9s ease, color .9s ease;
-                    position: relative;
-                    overflow: hidden;
-                }
-                .scene-f  { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-                .scene-l  { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-                .scene-lt { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
-                .scene-win{ fill: var(--winfill); }
-                .scene-sign { font: 700 9px/1 'DM Sans', system-ui, sans-serif; fill: var(--ink); stroke: none; letter-spacing: .05em; text-anchor: middle; }
-
-                .scene-cloud { animation: cloud-drift var(--dur) linear infinite; animation-delay: var(--delay); }
-                @keyframes cloud-drift { from { transform: translateX(-340px); } to { transform: translateX(1500px); } }
-                .scene-sun { transition: opacity 1s, transform 1.4s ease; }
-                .scene-moon { opacity: 0; transition: opacity 1.2s; }
-                .scene-glow { animation: glow-pulse 5s ease-in-out infinite; transform-origin: center; }
-                @keyframes glow-pulse { 0%,100%{transform:scale(1);opacity:.9} 50%{transform:scale(1.1);opacity:1} }
-                .scene-flag { transform-origin: 499px 211px; animation: flag-wave 2.4s ease-in-out infinite alternate; }
-                @keyframes flag-wave { from{transform:scaleX(1) skewY(0)} to{transform:scaleX(.9) skewY(3deg)} }
-                .scene-canopy { transform-box: fill-box; transform-origin: 50% 100%; animation: tree-sway 7s ease-in-out infinite alternate; }
-                @keyframes tree-sway { from{transform:rotate(-.9deg)} to{transform:rotate(.9deg)} }
-                .scene-cat { transform-box: fill-box; transform-origin: 50% 100%; animation: cat-breathe 3.6s ease-in-out infinite; }
-                @keyframes cat-breathe { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(1.08)} }
-                .scene-walk { animation: walk-r var(--dur) linear infinite; animation-delay: var(--delay); }
-                .scene-left { animation-name: walk-l !important; }
-                @keyframes walk-r { from{transform:translateX(-120px)} to{transform:translateX(1520px)} }
-                @keyframes walk-l { from{transform:translateX(1520px)} to{transform:translateX(-120px)} }
-                .scene-bob { animation: bob .7s ease-in-out infinite; }
-                @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-1.8px)} }
-                .scene-ripple { animation: ripple 4s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
-                @keyframes ripple { from{transform:translateX(-12px)} to{transform:translateX(12px)} }
-                .scene-boat { animation: boat-move 110s linear infinite; animation-delay: -36s; }
-                @keyframes boat-move { from{transform:translateX(-260px)} to{transform:translateX(1500px)} }
-                .scene-boatin { animation: boat-bob 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
-                @keyframes boat-bob { 0%,100%{transform:translateY(0) rotate(-.8deg)} 50%{transform:translateY(2.5px) rotate(.8deg)} }
-
-                .phase-dusk  .scene-sun { transform: translateY(78px); }
-                .phase-night .scene-sun { opacity: 0; }
-                .phase-night .scene-moon { opacity: 1; }
-
-                .section-label {
-                    display: inline-flex; align-items: center; gap: 8px;
-                    border: 1px solid rgba(230,59,46,.22); background: rgba(230,59,46,.07);
-                    color: #E63B2E; padding: 5px 14px; border-radius: 99px;
-                    font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-                }
-                .feature-card {
-                    background: #fff;
-                    border: 1px solid rgba(22,33,62,0.08);
-                    border-radius: 20px;
-                    transition: box-shadow .25s, transform .25s;
-                    box-shadow: 0 1px 4px rgba(22,33,62,.04);
-                }
-                .feature-card:hover {
-                    box-shadow: 0 10px 32px rgba(22,33,62,.08);
-                    transform: translateY(-3px);
-                }
-                .step-num {
-                    font-size: 4rem; font-weight: 900; line-height: 1;
-                    color: rgba(230,59,46,.14); display: block; margin-bottom: .25rem;
-                }
-                .stat-card {
-                    background: #fff;
-                    border: 1.5px solid rgba(22,33,62,.08);
-                    border-radius: 20px;
-                    text-align: center;
-                    padding: 32px 20px;
-                    box-shadow: 0 2px 12px rgba(22,33,62,.04);
-                }
-                .btn-red {
-                    display: inline-flex; align-items: center; gap: 8px;
-                    background: #E63B2E; color: #fff;
-                    padding: 14px 30px; border-radius: 99px;
-                    font-size: .9rem; font-weight: 700; transition: all .2s;
-                    box-shadow: 0 4px 16px rgba(230,59,46,.28);
-                }
-                .btn-red:hover { background: #cf3024; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(230,59,46,.35); }
-                .btn-ghost {
-                    display: inline-flex; align-items: center; gap: 8px;
-                    background: transparent; color: var(--ink, #16213E);
-                    border: 1.5px solid currentColor;
-                    opacity: .85;
-                    padding: 14px 30px; border-radius: 99px;
-                    font-size: .9rem; font-weight: 700; transition: all .2s;
-                }
-                .btn-ghost:hover { border-color: #E63B2E; color: #E63B2E; opacity: 1; }
-                .marquee-track { display: flex; gap: 10px; animation: marquee 30s linear infinite; width: max-content; }
-                @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
-                .pill-tag {
-                    display: inline-flex; align-items: center; gap: 6px;
-                    border: 1px solid rgba(22,33,62,.08); background: #fff;
-                    padding: 6px 14px; border-radius: 99px;
-                    font-size: .8rem; font-weight: 600; color: #16213E; white-space: nowrap;
-                }
-                .cta-gradient {
-                    background: linear-gradient(135deg, #16213E 0%, #1e2d52 65%, #2a1824 100%);
-                }
-                @media (prefers-reduced-motion: reduce) {
-                    *, *::before, *::after { animation: none !important; transition: none !important; }
-                }
-            `}</style>
-
-            {/* ═══ NAVBAR ═══ */}
-            <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${scrolled ? 'nav-glass shadow-sm' : 'bg-transparent'}`}>
-                <div className="max-w-6xl mx-auto flex items-center justify-between px-5 sm:px-8 h-16">
-                    <Link href="/" className="py-1 focus:outline-none">
-                        <ApplicationLogo
-                            variant={isNightHero ? 'horizontal-reversed' : 'horizontal'}
-                            className="h-8 w-auto"
-                        />
+            <div className="min-h-screen bg-[#FBF6EC] text-[#43240F] selection:bg-[#FA5C46] selection:text-white">
+                {/* ─── Top Announcement Strip ─── */}
+                <div className="bg-[#43240F] text-[#FBF6EC] text-[11px] font-bold py-2.5 px-4 text-center tracking-[0.12em] uppercase">
+                    <Link href={route('pengaduan.publik')} className="inline-flex items-center gap-2 hover:underline">
+                        <Sparkles className="w-3.5 h-3.5 text-[#DDF146]" aria-hidden="true" />
+                        <span>Pantau progres tindak lanjut aduan warga secara real-time</span>
                     </Link>
+                </div>
 
-                    <div className="hidden md:flex items-center gap-7">
-                        {[['Fitur', '#fitur'], ['Cara Kerja', '#cara-kerja'], ['Statistik', '#statistik']].map(([label, href]) => (
-                            <a key={label} href={href} className={`nav-link ${isNightHero ? '!text-[#F8F4EA]/80 hover:!text-[#FF5B4B]' : ''}`}>{label}</a>
-                        ))}
-                    </div>
+                {/* ─── Header / Navbar ─── */}
+                <header className="sticky top-0 z-40 bg-[#FBF6EC]/95 backdrop-blur-sm">
+                    <div className="max-w-[1360px] mx-auto px-5 sm:px-9 h-20 flex items-center justify-between gap-4">
+                        <Link href="/" className="flex items-center gap-2.5 shrink-0">
+                            <img src="/images/logo/lapor-warga-symbol.svg" alt="Lapor Warga" className="w-8 h-8 rounded-lg shadow-xs" />
+                            <span className="font-extrabold text-base sm:text-lg tracking-tight text-[#43240F] uppercase">
+                                LAPOR WARGA
+                            </span>
+                        </Link>
 
-                    <div className="flex items-center gap-3">
-                        {auth?.user ? (
-                            <Link href="/dashboard" className="btn-red" style={{ padding: '9px 20px', fontSize: 13 }}>
-                                Dashboard <ArrowRight style={{ width: 14, height: 14 }} />
+                        {/* Desktop Nav */}
+                        <nav className="hidden md:flex items-center gap-9 text-sm font-semibold text-[#43240F]/85" aria-label="Navigasi utama">
+                            <a href="#kategori" className="hover:text-[#FA5C46] transition-colors">Aduan Terbaru</a>
+                            <a href="#keunggulan" className="hover:text-[#FA5C46] transition-colors">Keunggulan</a>
+                            <a href="#faq" className="hover:text-[#FA5C46] transition-colors">FAQ</a>
+                            <Link href={route('pengaduan.publik')} className="hover:text-[#FA5C46] transition-colors">
+                                Laporan Publik
                             </Link>
-                        ) : (
-                            <>
-                                <Link href="/login" className={`hidden sm:block nav-link ${isNightHero ? '!text-[#F8F4EA]/80 hover:!text-[#FF5B4B]' : ''}`}>Masuk</Link>
-                                <Link href="/register" className="btn-red" style={{ padding: '9px 20px', fontSize: 13 }}>
-                                    Daftar Gratis
-                                </Link>
-                            </>
-                        )}
-                    </div>
-                </div>
-            </nav>
+                        </nav>
 
-            {/* ═══ HERO ═══ */}
-            <section
-                className={`hero-wrap phase-${phase}`}
-                style={{ ...cssVars[phase], minHeight: '100svh' }}
-            >
-                {/* Clock toggle */}
-                <button
-                    onClick={cyclePhase}
-                    className="absolute top-20 right-5 z-10 text-xs font-semibold px-3 py-1.5 rounded-full border transition-all"
-                    style={{
-                        borderColor: phase === 'night' ? 'rgba(248,244,234,.2)' : 'rgba(22,33,62,.14)',
-                        background: phase === 'night' ? 'rgba(22,33,62,.6)' : 'rgba(255,255,255,.6)',
-                        backdropFilter: 'blur(8px)',
-                        color: 'var(--ink)',
-                    }}
-                    title="Ganti suasana waktu"
-                >
-                    {clockTime} · {phaseLabel[phase]}
-                </button>
+                        <div className="flex items-center gap-2.5">
+                            <Link
+                                href={isLoggedIn ? route('dashboard') : route('login')}
+                                className="hidden sm:inline-flex items-center gap-2.5 bg-[#43240F] text-[#FBF6EC] text-sm font-bold px-5 py-3 rounded-full hover:bg-[#5A3217] transition-colors"
+                            >
+                                <span className="w-5 h-5 rounded-full bg-[#DDF146]/25 flex items-center justify-center" aria-hidden="true">
+                                    <span className="w-2 h-2 rounded-full bg-[#DDF146]" />
+                                </span>
+                                <span>{isLoggedIn ? 'Dashboard' : 'Masuk / Daftar'}</span>
+                            </Link>
 
-                {/* Content */}
-                <div className="relative z-10 max-w-3xl mx-auto px-5 sm:px-8 pt-32 sm:pt-24 pb-4 text-center">
-                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-6"
-                        style={{
-                            border: phase === 'night' ? '1px solid rgba(255,91,75,.35)' : '1px solid rgba(230,59,46,.25)',
-                            background: phase === 'night' ? 'rgba(255,91,75,.12)' : 'rgba(230,59,46,.08)',
-                            color: phase === 'night' ? '#FF5B4B' : '#E63B2E',
-                        }}>
-                        <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: phase === 'night' ? '#FF5B4B' : '#E63B2E' }} />
-                        <span className="text-xs tracking-wide uppercase font-bold">Layanan Pengaduan Masyarakat</span>
-                    </div>
+                            {/* Mobile Popover Trigger */}
+                            <button
+                                type="button"
+                                popovertarget="mobile-nav-menu"
+                                popovertargetaction="toggle"
+                                aria-label="Buka menu navigasi"
+                                className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#43240F]/15 bg-white text-[#43240F]"
+                            >
+                                <Menu className="w-5 h-5" aria-hidden="true" />
+                            </button>
 
-                    <h1 className="font-black leading-tight mb-5"
-                        style={{
-                            fontSize: 'clamp(2.4rem, 6vw, 4.5rem)',
-                            color: 'var(--ink)',
-                            letterSpacing: '-.02em',
-                            lineHeight: 1.05,
-                        }}>
-                        Suara Warga,<br />
-                        <span style={{ color: phase === 'night' ? '#FF5B4B' : '#E63B2E' }}>Aksi Nyata.</span>
-                    </h1>
-
-                    <p className="text-base sm:text-lg leading-relaxed mb-8 mx-auto max-w-xl"
-                        style={{ color: 'var(--ink)', opacity: .72 }}>
-                        Laporkan jalan rusak, sampah menumpuk, atau lampu jalan padam — langsung ke kelurahan.
-                        Pantau penanganannya secara real-time dari laporan masuk hingga selesai.
-                    </p>
-
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-10">
-                        <Link href="/register" className="btn-red">
-                            Buat Pengaduan Sekarang <ArrowRight style={{ width: 16, height: 16 }} />
-                        </Link>
-                        <Link href="/login" className="btn-ghost">
-                            Lacak Laporan Saya
-                        </Link>
-                    </div>
-
-                    {/* Mini stats strip */}
-                    <div className="flex flex-wrap items-center justify-center gap-6 pb-4"
-                        style={{ color: 'var(--ink)', opacity: .7 }}>
-                        {[
-                            [s.total + '+', 'Pengaduan'],
-                            [rate + '%', 'Ditindaklanjuti'],
-                            [s.total_pengguna + '+', 'Warga Aktif'],
-                            [s.respons, 'Waktu Respons'],
-                        ].map(([v, l]) => (
-                            <div key={l} className="text-center">
-                                <p className="text-xl font-black" style={{ color: 'var(--ink)' }}>{v}</p>
-                                <p className="text-xs font-semibold opacity-70">{l}</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* SVG Scene */}
-                <div style={{ position: 'relative', height: 'clamp(300px,45vw,680px)', marginTop: '-14rem' }}>
-                    <HeroScene phase={phase} />
-                </div>
-            </section>
-
-            {/* ═══ MARQUEE ═══ */}
-            <div className="py-5 overflow-hidden border-y border-[#16213E]/10 bg-[#F8F4EA]">
-                <div className="marquee-track">
-                    {[...Array(2)].map((_, gi) =>
-                        [
-                            `${s.total}+ Pengaduan Masuk`,
-                            `${rate}% Ditindaklanjuti`,
-                            `${s.total_pengguna}+ Warga Aktif`,
-                            `Respons ${s.respons}`,
-                            '3 Level Akses',
-                            'Pantau Real-time',
-                            'Foto & Lampiran',
-                            'Gratis untuk Semua Warga',
-                        ].map((t, i) => (
-                            <div key={`${gi}-${i}`} className="flex items-center gap-3 flex-shrink-0">
-                                <Star className="w-3 h-3 text-[#E63B2E]/50" />
-                                <span className="pill-tag">{t}</span>
-                            </div>
-                        ))
-                    )}
-                </div>
-            </div>
-
-            {/* ═══ FITUR ═══ */}
-            <section id="fitur" className="py-24 px-5 sm:px-8 bg-white">
-                <div className="max-w-6xl mx-auto">
-                    <div className="text-center mb-14">
-                        <div className="section-label mb-4 mx-auto">Fitur Unggulan</div>
-                        <h2 className="text-4xl sm:text-5xl font-black text-[#16213E] mb-4 tracking-tight">Kenapa Pakai Lapor Warga?</h2>
-                        <p className="text-[#16213E]/60 max-w-lg mx-auto text-base leading-relaxed">
-                            Dirancang agar warga bisa melapor dengan mudah dan petugas bisa merespons secara cepat &amp; transparan.
-                        </p>
-                    </div>
-
-                    <div className="grid lg:grid-cols-5 gap-5 mb-5">
-                        <div className="feature-card lg:col-span-3 p-8">
-                            <div className="w-12 h-12 bg-[#E63B2E]/10 rounded-2xl flex items-center justify-center mb-6 border border-[#E63B2E]/15">
-                                <FileText className="w-6 h-6 text-[#E63B2E]" />
-                            </div>
-                            <h3 className="text-2xl font-black text-[#16213E] mb-3">Laporan Mudah &amp; Cepat</h3>
-                            <p className="text-[#16213E]/60 text-sm leading-relaxed mb-6">
-                                Buat laporan pengaduan dalam hitungan menit. Lengkap dengan upload foto, pilih kategori, dan cantumkan lokasi kejadian. Tidak perlu antre ke kantor.
-                            </p>
-                            <div className="space-y-2.5">
-                                {[
-                                    { label: 'Judul Pengaduan', val: 'Jalan berlubang di RT 05 Merdeka…' },
-                                    { label: 'Kategori',        val: '🏗 Infrastruktur'                  },
-                                    { label: 'Lokasi',          val: '📍 Jl. Merdeka No. 12, Kel. Sukamaju' },
-                                ].map(f => (
-                                    <div key={f.label} className="bg-[#F8F4EA]/70 border border-[#16213E]/10 rounded-xl px-4 py-3 flex items-center justify-between gap-4">
-                                        <span className="text-xs text-[#16213E]/50 font-medium shrink-0">{f.label}</span>
-                                        <span className="text-xs text-[#16213E] font-semibold truncate">{f.val}</span>
-                                    </div>
-                                ))}
-                                <div className="bg-[#16213E] rounded-xl px-4 py-3 flex items-center justify-center gap-2 cursor-default">
-                                    <span className="text-sm font-bold text-white">Kirim Laporan</span>
-                                    <ArrowRight className="w-4 h-4 text-white" />
+                            <div
+                                id="mobile-nav-menu"
+                                popover="auto"
+                                className="m-0 ml-auto mr-4 mt-20 w-72 rounded-2xl bg-[#FBF6EC] border border-[#43240F]/15 p-5 shadow-xl text-[#43240F]"
+                            >
+                                <div className="flex items-center justify-between mb-4">
+                                    <span className="font-extrabold text-sm uppercase tracking-tight">Menu</span>
+                                    <button
+                                        type="button"
+                                        popovertarget="mobile-nav-menu"
+                                        popovertargetaction="hide"
+                                        aria-label="Tutup menu"
+                                        className="w-8 h-8 rounded-full bg-[#43240F]/10 flex items-center justify-center"
+                                    >
+                                        <X className="w-4 h-4" aria-hidden="true" />
+                                    </button>
+                                </div>
+                                <ul className="space-y-3 text-sm font-semibold">
+                                    <li><a href="#kategori" className="block py-1 hover:text-[#FA5C46]">Kategori</a></li>
+                                    <li><a href="#keunggulan" className="block py-1 hover:text-[#FA5C46]">Keunggulan</a></li>
+                                    <li><a href="#faq" className="block py-1 hover:text-[#FA5C46]">FAQ</a></li>
+                                    <li><Link href={route('pengaduan.publik')} className="block py-1 hover:text-[#FA5C46]">Laporan Publik</Link></li>
+                                </ul>
+                                <div className="mt-5 pt-4 border-t border-[#43240F]/10">
+                                    <Link
+                                        href={isLoggedIn ? route('dashboard') : route('login')}
+                                        className="w-full inline-flex items-center justify-center gap-2 bg-[#43240F] text-[#FBF6EC] text-xs font-bold px-4 py-2.5 rounded-full"
+                                    >
+                                        <span className="w-2 h-2 rounded-full bg-[#DDF146]" aria-hidden="true" />
+                                        <span>{isLoggedIn ? 'Dashboard' : 'Masuk / Daftar'}</span>
+                                    </Link>
                                 </div>
                             </div>
                         </div>
-
-                        <div className="lg:col-span-2 grid gap-5">
-                            <div className="feature-card p-6">
-                                <div className="w-11 h-11 bg-[#16213E]/10 rounded-2xl flex items-center justify-center mb-4 border border-[#16213E]/10">
-                                    <Bell className="w-5 h-5 text-[#16213E]" />
-                                </div>
-                                <h3 className="text-lg font-black text-[#16213E] mb-2">Notifikasi Real-time</h3>
-                                <p className="text-[#16213E]/60 text-sm leading-relaxed">Dapatkan pembaruan status langsung saat pengaduan Anda diproses, diverifikasi, atau selesai ditangani.</p>
-                            </div>
-                            <div className="feature-card p-6">
-                                <div className="w-11 h-11 bg-[#E63B2E]/10 rounded-2xl flex items-center justify-center mb-4 border border-[#E63B2E]/15">
-                                    <MessageSquare className="w-5 h-5 text-[#E63B2E]" />
-                                </div>
-                                <h3 className="text-lg font-black text-[#16213E] mb-2">Dialog Dua Arah</h3>
-                                <p className="text-[#16213E]/60 text-sm leading-relaxed">Berkomunikasi langsung dengan petugas yang menangani laporan Anda melalui fitur tanggapan.</p>
-                            </div>
-                        </div>
                     </div>
+                </header>
 
-                    <div className="grid sm:grid-cols-3 gap-5">
-                        {[
-                            { icon: Camera,     color: 'text-[#E63B2E]', bg: 'bg-[#E63B2E]/10', border: 'border-[#E63B2E]/15', title: 'Lampiran Foto',       desc: 'Sertakan bukti foto langsung dari kamera atau galeri untuk memperkuat laporan Anda.' },
-                            { icon: MapPin,     color: 'text-[#16213E]', bg: 'bg-[#16213E]/10',  border: 'border-[#16213E]/10', title: 'Lokasi Kejadian',    desc: 'Cantumkan lokasi spesifik agar petugas dapat langsung menindaklanjuti di lapangan.' },
-                            { icon: TrendingUp, color: 'text-[#E63B2E]', bg: 'bg-[#E63B2E]/10', border: 'border-[#E63B2E]/15', title: 'Pantau Progres',     desc: 'Lacak perkembangan pengaduan dari status menunggu, diproses, hingga selesai.' },
-                            { icon: Shield,     color: 'text-[#16213E]', bg: 'bg-[#16213E]/10',  border: 'border-[#16213E]/10', title: 'Terverifikasi Admin',desc: 'Setiap pengaduan divalidasi admin sebelum ditugaskan ke petugas yang tepat.' },
-                            { icon: Users,      color: 'text-[#E63B2E]', bg: 'bg-[#E63B2E]/10', border: 'border-[#E63B2E]/15', title: 'Multi Peran',        desc: 'Sistem tiga level akses: Administrator, Petugas Lapangan, dan Masyarakat.' },
-                            { icon: Award,      color: 'text-[#16213E]', bg: 'bg-[#16213E]/10',  border: 'border-[#16213E]/10', title: 'Transparansi Penuh', desc: 'Laporan publik bisa dilihat semua warga. Proses penanganan terbuka dan akuntabel.' },
-                        ].map(f => (
-                            <div key={f.title} className="feature-card p-6">
-                                <div className={`w-10 h-10 ${f.bg} rounded-xl flex items-center justify-center mb-4 border ${f.border}`}>
-                                    <f.icon className={`w-5 h-5 ${f.color}`} />
-                                </div>
-                                <h3 className="text-base font-black text-[#16213E] mb-2">{f.title}</h3>
-                                <p className="text-[#16213E]/60 text-sm leading-relaxed">{f.desc}</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
+                {/* ─── Section 1: Hero Card ─── */}
+                <section className="max-w-[1360px] mx-auto px-5 sm:px-9 pt-2 pb-16">
+                    <div className="relative overflow-hidden rounded-[32px] bg-[#FA5C46] text-white px-7 py-12 sm:px-14 sm:py-16 lg:px-20 lg:py-20 min-h-[560px] lg:min-h-[630px] flex items-center shadow-sm">
+                        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                            {/* Hero Left */}
+                            <div className="lg:col-span-7 relative z-10">
+                                <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] px-4 py-2 rounded-full bg-white/15 border border-white/20 text-white mb-7">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#DDF146]" aria-hidden="true" />
+                                    <span>LAYANAN ASPIRASI &amp; PENGADUAN WARGA</span>
+                                </span>
 
-            {/* ═══ CARA KERJA ═══ */}
-            <section id="cara-kerja" className="py-24 px-5 sm:px-8 bg-[#F8F4EA]/60">
-                <div className="max-w-6xl mx-auto">
-                    <div className="text-center mb-14">
-                        <div className="section-label mb-4 mx-auto">Proses Sederhana</div>
-                        <h2 className="text-4xl sm:text-5xl font-black text-[#16213E] mb-4 tracking-tight">Cara Kerjanya</h2>
-                        <p className="text-[#16213E]/60 max-w-md mx-auto text-base">Hanya 4 langkah mudah untuk menyampaikan pengaduan dan mendapat tindak lanjut</p>
-                    </div>
+                                <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-extrabold leading-[1.04] tracking-[-0.025em] mb-6">
+                                    Suara warga jelas.
+                                    <br />
+                                    Tindak lanjut tuntas.
+                                </h1>
 
-                    <div className="relative grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                        {[
-                            { n: '01', title: 'Daftar Akun',      desc: 'Buat akun gratis dengan data diri Anda. Verifikasi email dan akun siap digunakan.',               icon: Users,       color: 'text-[#16213E]', bg: 'bg-[#16213E]/10',  border: 'border-[#16213E]/10' },
-                            { n: '02', title: 'Buat Laporan',     desc: 'Isi form pengaduan lengkap dengan judul, deskripsi, foto bukti, kategori, dan lokasi kejadian.',  icon: FileText,    color: 'text-[#E63B2E]', bg: 'bg-[#E63B2E]/10', border: 'border-[#E63B2E]/15' },
-                            { n: '03', title: 'Admin Verifikasi', desc: 'Admin memverifikasi laporan dan menugaskan petugas lapangan yang tepat untuk menindaklanjuti.',   icon: Shield,      color: 'text-[#16213E]', bg: 'bg-[#16213E]/10',  border: 'border-[#16213E]/10' },
-                            { n: '04', title: 'Selesai!',         desc: 'Terima notifikasi penyelesaian dan tanggapan resmi. Pantau semua laporan Anda dari satu dasbor.', icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50',     border: 'border-green-200'    },
-                        ].map((step, i) => (
-                            <div key={step.n} className="feature-card p-6 relative bg-white">
-                                <span className="step-num">{step.n}</span>
-                                <div className={`w-10 h-10 ${step.bg} rounded-xl flex items-center justify-center mb-4 border ${step.border}`}>
-                                    <step.icon className={`w-5 h-5 ${step.color}`} />
-                                </div>
-                                <h3 className="text-lg font-black text-[#16213E] mb-2">{step.title}</h3>
-                                <p className="text-[#16213E]/60 text-sm leading-relaxed">{step.desc}</p>
-                                {i < 3 && (
-                                    <ChevronRight className="hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 text-[#16213E]/30 z-10 bg-white rounded-full border border-[#16213E]/10 p-0.5 shadow-sm" />
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
+                                <p className="text-base sm:text-[17px] text-white/90 max-w-[460px] leading-relaxed mb-9">
+                                    Sampaikan keluhan fasilitas umum, infrastruktur, atau layanan publik secara mudah, transparan, dan terpantau langsung oleh petugas berwenang.
+                                </p>
 
-            {/* ═══ LAPORAN TERBARU ═══ */}
-            <section className="py-20 px-5 sm:px-8 bg-white">
-                <div className="max-w-6xl mx-auto">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-10">
-                        <div>
-                            <div className="section-label mb-3">Pengaduan Terbaru</div>
-                            <h2 className="text-3xl font-black text-[#16213E]">Laporan Warga Terkini</h2>
-                        </div>
-                        <Link href="/pengaduan/publik" className="btn-ghost text-sm" style={{ padding: '10px 22px', fontSize: 13 }}>
-                            Lihat Semua <ArrowRight style={{ width: 14, height: 14 }} />
-                        </Link>
-                    </div>
-
-                    <div className="space-y-3">
-                        {displayRows.slice(0, 3).map((row, i) => {
-                            const st = STATUS_STYLE[row.status] ?? STATUS_STYLE.menunggu;
-                            return (
-                                <div key={row.kode_aduan ?? i}
-                                    className="feature-card flex items-center gap-4 px-5 py-4 cursor-default">
-                                    <div className="w-10 h-10 bg-[#F8F4EA] rounded-xl flex items-center justify-center shrink-0 border border-[#16213E]/10">
-                                        <ClipboardList className="text-[#16213E]/60" style={{ width: 18, height: 18 }} />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-bold text-[#16213E] truncate">{row.judul}</p>
-                                        <p className="text-xs text-[#16213E]/45 font-mono mt-0.5">{row.kode_aduan}</p>
-                                    </div>
-                                    {row.kategori && (
-                                        <span className="hidden sm:block text-xs font-semibold text-[#16213E]/70 bg-[#F8F4EA] px-3 py-1 rounded-full shrink-0 capitalize">
-                                            {row.kategori}
+                                <div className="flex flex-wrap items-center gap-3.5 mb-8">
+                                    <Link
+                                        href={isLoggedIn ? route('pengaduan.create') : route('login')}
+                                        className="inline-flex items-center gap-2.5 bg-[#43240F] text-[#FBF6EC] text-sm font-bold px-6 py-3.5 rounded-full hover:bg-[#2F1809] transition-colors shadow-sm"
+                                    >
+                                        <span className="w-5 h-5 rounded-full bg-[#DDF146]/25 flex items-center justify-center" aria-hidden="true">
+                                            <span className="w-2 h-2 rounded-full bg-[#DDF146]" />
                                         </span>
-                                    )}
-                                    <span className={`text-xs font-bold px-3 py-1 rounded-full shrink-0 capitalize ${st.pill}`}>
-                                        <span className={`inline-block w-1.5 h-1.5 rounded-full mr-1.5 ${st.dot}`} />
-                                        {row.status}
+                                        <span>Buat Pengaduan</span>
+                                    </Link>
+
+                                    <Link
+                                        href={route('pengaduan.publik')}
+                                        className="inline-flex items-center gap-2.5 bg-white text-[#43240F] text-sm font-bold px-6 py-3.5 rounded-full hover:bg-[#FBF6EC] transition-colors shadow-sm"
+                                    >
+                                        <span className="w-5 h-5 rounded-full bg-[#DDF146] flex items-center justify-center" aria-hidden="true">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-[#43240F]" />
+                                        </span>
+                                        <span>Lihat Laporan Publik</span>
+                                    </Link>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-[13px] font-medium text-white/90">
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#DDF146]" aria-hidden="true" />
+                                        100% Transparan
                                     </span>
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#DDF146]" aria-hidden="true" />
+                                        Pantau Real-Time
+                                    </span>
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#DDF146]" aria-hidden="true" />
+                                        Gratis &amp; Terpercaya
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Hero Right: Tilted Color-Blocked Civic Report Mockup + Floating Badges */}
+                            <div className="lg:col-span-5 relative flex items-center justify-center min-h-[340px] sm:min-h-[420px]">
+                                {/* Subtle floating bubbles */}
+                                <div className="absolute top-2 left-6 w-6 h-6 rounded-full border border-white/30 bg-white/10" aria-hidden="true" />
+                                <div className="absolute top-12 right-20 w-4 h-4 rounded-full border border-white/35" aria-hidden="true" />
+                                <div className="absolute bottom-6 right-16 w-8 h-8 rounded-full border border-white/25 bg-white/10" aria-hidden="true" />
+
+                                {/* Tilted Device / Report Card Mockup matching the color-block visual */}
+                                <div className="relative transform -rotate-6 hover:rotate-0 transition-transform duration-500 w-64 sm:w-72 lg:w-[290px] rounded-[34px] bg-[#FFF8EE] p-5 shadow-2xl border-4 border-white/40 text-[#43240F] overflow-hidden">
+                                    {/* Color block abstract waves like the reference */}
+                                    <div className="absolute -top-6 -left-6 w-36 h-40 rounded-full bg-[#F5D000]" aria-hidden="true" />
+                                    <div className="absolute -bottom-8 -right-6 w-40 h-40 rounded-full bg-[#00A87E]" aria-hidden="true" />
+                                    <div className="absolute top-14 -right-8 w-32 h-32 rounded-full bg-[#FA5C46]/90" aria-hidden="true" />
+
+                                    <div className="relative z-10 bg-white/92 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-white">
+                                        <div className="flex items-center justify-between mb-3.5">
+                                            <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#43240F] text-[#DDF146]">
+                                                LIVE TRACKER
+                                            </span>
+                                            <CheckCircle2 className="w-4 h-4 text-[#00A87E]" aria-hidden="true" />
+                                        </div>
+
+                                        <p className="text-sm font-extrabold leading-snug mb-1.5">
+                                            {previewRows[0]?.judul}
+                                        </p>
+                                        <p className="text-[11px] font-semibold text-[#43240F]/60 mb-4">
+                                            {previewRows[0]?.kode_aduan}
+                                        </p>
+
+                                        <div className="space-y-2 bg-[#FBF6EC] rounded-xl p-3">
+                                            <div className="flex items-center justify-between text-[11px] font-bold">
+                                                <span>Progres Aduan</span>
+                                                <span className="text-[#00A87E]">100%</span>
+                                            </div>
+                                            <div className="h-2 rounded-full bg-[#43240F]/10 overflow-hidden">
+                                                <div className="h-full w-full rounded-full bg-[#00A87E]" />
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-3.5 pt-3 border-t border-[#43240F]/10 flex items-center justify-between text-[11px] font-bold">
+                                            <span className="text-[#43240F]/65">Total Masuk</span>
+                                            <span className="px-2.5 py-0.5 rounded-full bg-[#DDF146] text-[#43240F]">
+                                                {totalAduan > 0 ? `${totalAduan} Aduan` : '24/7 Aktif'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Lime Circle Badge bottom-left of visual */}
+                                <div className="absolute bottom-2 left-2 sm:left-4 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#DDF146] text-[#43240F] flex flex-col items-center justify-center shadow-lg border-2 border-white/40 -rotate-6">
+                                    <span className="text-3xl sm:text-4xl font-extrabold leading-none">6</span>
+                                    <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-center leading-tight mt-1">
+                                        Kategori
+                                        <br />
+                                        Utama
+                                    </span>
+                                </div>
+
+                                {/* 3 Stacked Circular Category Thumbnails on right edge */}
+                                <div className="hidden sm:flex flex-col gap-3.5 absolute right-0 top-1/2 -translate-y-1/2">
+                                    <a href="#kategori" title="Infrastruktur" className="w-14 h-14 rounded-full bg-[#009999] border-2 border-white shadow-md flex items-center justify-center text-white text-xs font-extrabold hover:scale-110 transition-transform">
+                                        INF
+                                    </a>
+                                    <a href="#kategori" title="Air & Sanitasi" className="w-14 h-14 rounded-full bg-[#9B51E0] border-2 border-white shadow-md flex items-center justify-center text-white text-xs font-extrabold hover:scale-110 transition-transform">
+                                        AIR
+                                    </a>
+                                    <a href="#kategori" title="Penerangan" className="w-14 h-14 rounded-full bg-[#BE185D] border-2 border-white shadow-md flex items-center justify-center text-white text-xs font-extrabold hover:scale-110 transition-transform">
+                                        PJU
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* ─── Section 2: Keunggulan ("Pelayanan yang lebih cepat & transparan.") ─── */}
+                <section id="keunggulan" className="max-w-[1360px] mx-auto px-5 sm:px-9 py-16 lg:py-24">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-end mb-12">
+                        <div className="md:col-span-7">
+                            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FA5C46] mb-3">
+                                MENGAPA LAPOR WARGA
+                            </p>
+                            <h2 className="text-4xl sm:text-5xl lg:text-[52px] font-extrabold leading-[1.06] tracking-tight text-[#43240F]">
+                                Pelayanan yang lebih
+                                <br />
+                                cepat &amp; <span className="font-serif-italic font-normal">transparan.</span>
+                            </h2>
+                        </div>
+
+                        <div className="md:col-span-5">
+                            <div className="w-11 h-11 rounded-full bg-white border border-[#43240F]/10 shadow-sm flex items-center justify-center mb-3.5">
+                                <ShieldCheck className="w-5 h-5 text-[#4E5D1A]" aria-hidden="true" />
+                            </div>
+                            <p className="text-sm sm:text-base text-[#43240F]/75 leading-relaxed">
+                                Lapor Warga menghubungkan masyarakat langsung dengan petugas terkait untuk penanganan aduan yang terukur, terdokumentasi, dan akuntabel.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        {FEATURES.map((feat) => {
+                            const Icon = feat.icon;
+                            return (
+                                <div
+                                    key={feat.num}
+                                    className={`${feat.bg} rounded-3xl p-7 flex flex-col justify-between min-h-[220px] transition-transform duration-200 hover:-translate-y-1`}
+                                >
+                                    <div className="flex items-center justify-between mb-8">
+                                        <span className="w-10 h-10 rounded-full bg-white/85 flex items-center justify-center text-[#43240F] shadow-xs">
+                                            <Icon className="w-4 h-4" aria-hidden="true" />
+                                        </span>
+                                        <span className="text-xs font-bold text-[#43240F]/55">{feat.num}</span>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-base sm:text-lg font-extrabold text-[#43240F] mb-2">
+                                            {feat.title}
+                                        </h3>
+                                        <p className="text-xs sm:text-sm text-[#43240F]/75 leading-relaxed">
+                                            {feat.desc}
+                                        </p>
+                                    </div>
                                 </div>
                             );
                         })}
                     </div>
-                </div>
-            </section>
+                </section>
 
-            {/* ═══ STATISTIK ═══ */}
-            <section id="statistik" ref={statsRef} className="py-24 px-5 sm:px-8 bg-[#F8F4EA]/60">
-                <div className="max-w-6xl mx-auto">
-                    <div className="grid lg:grid-cols-2 gap-14 items-center">
-                        <div>
-                            <div className="section-label mb-5">Data Real dari Sistem</div>
-                            <h2 className="text-4xl sm:text-5xl font-black text-[#16213E] mb-5 tracking-tight leading-tight">
-                                Dipercaya<br />Masyarakat
-                            </h2>
-                            <p className="text-[#16213E]/65 text-base leading-relaxed mb-8">
-                                Data berikut diambil langsung dari sistem kami secara real-time, mencerminkan kinerja nyata penanganan pengaduan warga.
+                {/* ─── Section 3: Dark Brown Showcase ("Pengaduan terbaru dari warga.") ─── */}
+                <section id="kategori" className="relative bg-[#43240F] text-[#FBF6EC] py-20 lg:py-28 overflow-hidden">
+                    {/* Decorative corner sparkles */}
+                    <Sparkles className="hidden lg:block absolute top-14 left-14 w-6 h-6 text-[#FBF6EC]/20" aria-hidden="true" />
+                    <Sparkles className="hidden lg:block absolute top-28 right-16 w-5 h-5 text-[#FBF6EC]/20" aria-hidden="true" />
+
+                    <div className="max-w-[1360px] mx-auto px-5 sm:px-9">
+                        <div className="text-center max-w-2xl mx-auto mb-14">
+                            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#E8D5B7] mb-3">
+                                LAPORAN TERKINI
                             </p>
-                            <Link href="/register" className="btn-red" style={{ width: 'fit-content' }}>
-                                Bergabung Sekarang <ArrowRight style={{ width: 16, height: 16 }} />
+                            <h2 className="text-4xl sm:text-5xl lg:text-[52px] font-extrabold leading-[1.06] tracking-tight mb-4">
+                                Pengaduan terbaru.
+                                <br />
+                                <span className="font-serif-italic font-normal">Terpantau terbuka.</span>
+                            </h2>
+                            <p className="text-sm sm:text-base text-[#FBF6EC]/75 leading-relaxed">
+                                Beberapa aspirasi dan laporan terbaru dari warga yang sedang diverifikasi maupun ditindaklanjuti petugas.
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {latestComplaints.map((item) => (
+                                <Link
+                                    key={item.id}
+                                    href={item.href}
+                                    className="group bg-white text-[#43240F] rounded-3xl p-3.5 shadow-md hover:-translate-y-1 transition-transform duration-200 flex flex-col"
+                                >
+                                    <div className={`relative h-52 sm:h-56 rounded-2xl overflow-hidden ${item.bg}`}>
+                                        <span className={`absolute top-3.5 left-3.5 z-10 text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow-xs ${item.tagCls}`}>
+                                            {item.tag}
+                                        </span>
+                                        {item.fotoUrl ? (
+                                            <img
+                                                src={item.fotoUrl}
+                                                alt={item.title}
+                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full group-hover:scale-105 transition-transform duration-300">
+                                                {item.illustration}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div className="pt-4 pb-2 px-2 flex-1 flex flex-col justify-between">
+                                        <div className="flex items-center justify-between gap-2 mb-2">
+                                            <h3 className="text-base sm:text-lg font-extrabold tracking-tight line-clamp-1">
+                                                {item.title}
+                                            </h3>
+                                            <span className={`${item.codeBg} text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0 uppercase`}>
+                                                {item.code}
+                                            </span>
+                                        </div>
+                                        <p className="text-xs sm:text-sm text-[#43240F]/70 leading-relaxed line-clamp-2">
+                                            {item.desc}
+                                        </p>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* ─── Section 4: Split Laporan Publik Card ─── */}
+                <section className="max-w-[1360px] mx-auto px-5 sm:px-9 py-20 lg:py-24">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                        {/* Left Visual Card with Live Preview Overlay */}
+                        <div className="lg:col-span-6 relative rounded-[32px] overflow-hidden bg-gradient-to-br from-[#FCDCC3] via-[#FA5C46]/20 to-[#CCE6D0] min-h-[380px] sm:min-h-[440px] p-7 sm:p-9 flex flex-col justify-between border border-[#43240F]/10">
+                            <div className="space-y-3">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-1.5 rounded-full bg-white/90 text-[#43240F]">
+                                        ADUAN TERBARU WARGA
+                                    </span>
+                                    <span className="text-xs font-bold text-[#43240F]/70">
+                                        {selesaiAduan > 0 ? `${selesaiAduan} Tuntas` : 'Real-Time'}
+                                    </span>
+                                </div>
+
+                                {previewRows.map((row) => {
+                                    const badge = STATUS_BADGE[row.status] ?? STATUS_BADGE.menunggu;
+                                    return (
+                                        <div
+                                            key={row.kode_aduan}
+                                            className="bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-sm border border-white flex items-center justify-between gap-3"
+                                        >
+                                            <div className="min-w-0">
+                                                <p className="text-[11px] font-bold text-[#43240F]/55">{row.kode_aduan}</p>
+                                                <p className="text-sm font-bold text-[#43240F] truncate">{row.judul}</p>
+                                            </div>
+                                            <span className={`text-[11px] font-extrabold px-3 py-1 rounded-full shrink-0 ${badge.cls}`}>
+                                                {badge.label}
+                                            </span>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Bottom-left white overlay pill matching reference */}
+                            <div className="inline-flex items-center gap-3 bg-white rounded-full px-4 py-2.5 shadow-md self-start mt-4">
+                                <span className="w-8 h-8 rounded-full bg-[#FA5C46] text-white flex items-center justify-center shrink-0">
+                                    <MapPin className="w-4 h-4" aria-hidden="true" />
+                                </span>
+                                <div className="pr-2">
+                                    <p className="text-xs font-extrabold leading-tight text-[#43240F]">
+                                        Pantau Laporan Publik
+                                    </p>
+                                    <p className="text-[11px] text-[#43240F]/65 leading-tight">
+                                        Transparansi penanganan wilayah sekitar
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Right Dark Brown Card */}
+                        <div className="lg:col-span-6 relative overflow-hidden rounded-[32px] bg-[#43240F] text-[#FBF6EC] p-9 sm:p-14 flex flex-col justify-center">
+                            <Sparkles className="absolute top-8 right-8 w-6 h-6 text-[#FBF6EC]/25" aria-hidden="true" />
+                            <div className="absolute -bottom-10 -right-10 w-40 h-40 rounded-full border border-[#FBF6EC]/15" aria-hidden="true" />
+
+                            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#E8D5B7] mb-3">
+                                LAPORAN PUBLIK
+                            </p>
+                            <h2 className="text-4xl sm:text-5xl font-extrabold leading-[1.06] tracking-tight mb-5">
+                                Perubahan nyata
+                                <br />
+                                <span className="font-serif-italic font-normal">dimulai dari laporanmu.</span>
+                            </h2>
+                            <p className="text-sm sm:text-base text-[#FBF6EC]/75 leading-relaxed mb-8 max-w-md">
+                                Setiap aduan yang masuk tercatat rapi dengan kode unik, dapat dipantau secara terbuka, dan menjadi dasar perbaikan fasilitas bersama.
+                            </p>
+
+                            <div>
+                                <Link
+                                    href={route('pengaduan.publik')}
+                                    className="inline-flex items-center gap-2.5 bg-[#FA5C46] text-white text-sm font-bold px-6 py-3.5 rounded-full hover:bg-[#E54B35] transition-colors shadow-sm"
+                                >
+                                    <span className="w-2 h-2 rounded-full bg-white" aria-hidden="true" />
+                                    <span>Lihat Semua Aduan</span>
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* ─── Section 5: FAQ Accordion ─── */}
+                <section id="faq" className="max-w-[1360px] mx-auto px-5 sm:px-9 pb-24 pt-6">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                        {/* Left Column */}
+                        <div className="lg:col-span-5">
+                            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FA5C46] mb-3">
+                                FAQ
+                            </p>
+                            <h2 className="text-4xl sm:text-5xl font-extrabold leading-[1.06] tracking-tight text-[#43240F] mb-5">
+                                Pertanyaan yang
+                                <br />
+                                sering ditanyakan
+                                <br />
+                                <span className="font-serif-italic font-normal">warga.</span>
+                            </h2>
+                            <p className="text-sm sm:text-base text-[#43240F]/75 leading-relaxed mb-7 max-w-sm">
+                                Masih bingung cara membuat laporan atau memantau status aduan? Temukan jawabannya di sini.
+                            </p>
+                            <Link
+                                href={isLoggedIn ? route('pengaduan.create') : route('login')}
+                                className="inline-flex items-center gap-2.5 bg-white border border-[#43240F]/15 text-[#43240F] text-sm font-bold px-6 py-3.5 rounded-full hover:bg-[#43240F] hover:text-[#FBF6EC] transition-colors shadow-xs"
+                            >
+                                <span className="w-2.5 h-2.5 rounded-full bg-[#FA5C46]" aria-hidden="true" />
+                                <span>Hubungi &amp; Lapor Sekarang</span>
                             </Link>
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            {[
-                                { value: cTotal,    suffix: '+', label: 'Pengaduan Masuk', color: 'text-[#E63B2E]' },
-                                { value: cRate,     suffix: '%', label: 'Ditindaklanjuti', color: 'text-green-600' },
-                                { value: s.respons, suffix: '',  label: 'Waktu Respons',   color: 'text-[#16213E]' },
-                                { value: cUser,     suffix: '+', label: 'Warga Terdaftar', color: 'text-[#16213E]' },
-                            ].map((st) => (
-                                <div key={st.label} className="stat-card">
-                                    <p className={`text-4xl font-black mb-2 ${st.color}`}>
-                                        {typeof st.value === 'number' ? st.value.toLocaleString('id-ID') : st.value}{st.suffix}
+
+                        {/* Right Column: Native <details> Accordion */}
+                        <div className="lg:col-span-7 faq-accordion space-y-3">
+                            {FAQS.map((item, idx) => (
+                                <details
+                                    key={item.q}
+                                    name="faq"
+                                    open={idx === 0}
+                                    className="group bg-white rounded-2xl border border-[#43240F]/8 px-6 py-5 shadow-2xs"
+                                >
+                                    <summary className="flex items-center justify-between gap-4 cursor-pointer text-sm sm:text-base font-bold text-[#43240F] select-none">
+                                        <span>{item.q}</span>
+                                        <span className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-[#FBF6EC] text-[#43240F] group-open:bg-[#DDF146] transition-colors">
+                                            <Plus className="w-4 h-4 group-open:hidden" aria-hidden="true" />
+                                            <Minus className="w-4 h-4 hidden group-open:block" aria-hidden="true" />
+                                        </span>
+                                    </summary>
+                                    <p className="pt-3.5 text-xs sm:text-sm text-[#43240F]/75 leading-relaxed">
+                                        {item.a}
                                     </p>
-                                    <p className="text-[#16213E]/55 text-sm font-semibold">{st.label}</p>
+                                </details>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* ─── Section 6: Olive Green Newsletter + Footer ─── */}
+                <footer className="bg-[#4E5D1A] text-[#FBF6EC] pt-20 pb-10">
+                    <div className="max-w-[1360px] mx-auto px-5 sm:px-9">
+                        {/* Top Newsletter Row */}
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-16 border-b border-white/15">
+                            <div className="lg:col-span-6">
+                                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#DDF146] mb-3">
+                                    TETAP TERHUBUNG
+                                </p>
+                                <h2 className="text-4xl sm:text-5xl font-extrabold leading-[1.06] tracking-tight mb-4">
+                                    Kabar perbaikan.
+                                    <br />
+                                    Progres nyata. <span className="font-serif-italic font-normal">Langsung</span>
+                                    <br />
+                                    <span className="font-serif-italic font-normal">ke email Anda.</span>
+                                </h2>
+                                <p className="text-sm sm:text-base text-white/80 max-w-md leading-relaxed">
+                                    Daftarkan email untuk mendapatkan ringkasan laporan lingkungan dan pembaruan layanan publik.
+                                </p>
+                            </div>
+
+                            <div className="lg:col-span-6 lg:pl-8">
+                                <form onSubmit={handleSubscribe} className="flex items-center bg-white/12 border border-white/15 rounded-full p-1.5 max-w-md">
+                                    <label htmlFor="newsletter-email" className="sr-only">Alamat Email</label>
+                                    <input
+                                        id="newsletter-email"
+                                        type="email"
+                                        required
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        placeholder="Masukkan email Anda..."
+                                        className="flex-1 bg-transparent border-0 text-xs sm:text-sm text-white placeholder:text-white/60 focus:ring-0 px-4 py-2"
+                                    />
+                                    <button
+                                        type="submit"
+                                        className="inline-flex items-center gap-1.5 bg-[#DDF146] text-[#43240F] text-xs font-extrabold px-5 py-2.5 rounded-full hover:bg-[#cce035] transition-colors shrink-0"
+                                    >
+                                        <span>{subscribed ? 'Terdaftar!' : 'Daftar Sekarang'}</span>
+                                    </button>
+                                </form>
+                                <p className="text-[11px] text-white/65 mt-2.5 pl-2">
+                                    {subscribed
+                                        ? 'Terima kasih! Pembaruan laporan akan dikirimkan ke email Anda.'
+                                        : 'Tanpa spam. Berhenti berlangganan kapan saja.'}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Middle Footer Links */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 py-12">
+                            <div className="lg:col-span-4">
+                                <Link href="/" className="inline-flex items-center gap-2.5 mb-3">
+                                    <img src="/images/logo/lapor-warga-symbol.svg" alt="Lapor Warga" className="w-7 h-7 rounded-lg" />
+                                    <span className="font-extrabold text-base tracking-tight uppercase">LAPOR WARGA</span>
+                                </Link>
+                                <p className="text-xs text-white/75 leading-relaxed max-w-xs mb-2">
+                                    Kanal resmi aspirasi dan pengaduan masyarakat yang cepat, terukur, dan transparan.
+                                </p>
+                                <p className="text-xs font-semibold text-[#DDF146]">halo@laporwarga.id</p>
+                            </div>
+
+                            <div className="lg:col-span-2">
+                                <h3 className="text-xs font-extrabold uppercase tracking-wider text-white/60 mb-3">Jelajahi</h3>
+                                <ul className="space-y-2 text-xs text-white/85 font-medium">
+                                    <li><a href="#kategori" className="hover:text-[#DDF146]">Kategori</a></li>
+                                    <li><a href="#keunggulan" className="hover:text-[#DDF146]">Keunggulan</a></li>
+                                    <li><a href="#faq" className="hover:text-[#DDF146]">FAQ</a></li>
+                                    <li><Link href={route('pengaduan.publik')} className="hover:text-[#DDF146]">Laporan Publik</Link></li>
+                                    <li><Link href={route('login')} className="hover:text-[#DDF146]">Masuk / Daftar</Link></li>
+                                </ul>
+                            </div>
+
+                            <div className="lg:col-span-2">
+                                <h3 className="text-xs font-extrabold uppercase tracking-wider text-white/60 mb-3">Terhubung</h3>
+                                <ul className="space-y-2 text-xs text-white/85 font-medium">
+                                    <li>
+                                        <a href="#kategori" className="inline-flex items-center gap-2 hover:text-[#DDF146]">
+                                            <Instagram className="w-3.5 h-3.5" aria-hidden="true" /> Instagram
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#keunggulan" className="inline-flex items-center gap-2 hover:text-[#DDF146]">
+                                            <Globe className="w-3.5 h-3.5" aria-hidden="true" /> Portal Publik
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#faq" className="inline-flex items-center gap-2 hover:text-[#DDF146]">
+                                            <Youtube className="w-3.5 h-3.5" aria-hidden="true" /> Panduan Video
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div className="lg:col-span-4">
+                                <div className="rounded-2xl bg-white/10 border border-white/10 p-5">
+                                    <p className="text-sm font-bold leading-snug mb-4">
+                                        Ada kendala fasilitas di sekitar Anda?
+                                    </p>
+                                    <Link
+                                        href={isLoggedIn ? route('pengaduan.create') : route('login')}
+                                        className="inline-flex items-center gap-2 bg-white text-[#43240F] text-xs font-extrabold px-5 py-2.5 rounded-full hover:bg-[#DDF146] transition-colors"
+                                    >
+                                        <span className="w-2 h-2 rounded-full bg-[#4E5D1A]" aria-hidden="true" />
+                                        <span>Buat Laporan</span>
+                                    </Link>
                                 </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* ═══ CTA ═══ */}
-            <section className="py-12 px-5 sm:px-8 bg-white">
-                <div className="max-w-6xl mx-auto">
-                    <div className="cta-gradient rounded-3xl p-10 sm:p-16 text-center relative overflow-hidden">
-                        <div className="absolute -top-16 -right-16 w-64 h-64 bg-[#FF5B4B]/15 rounded-full blur-2xl" />
-                        <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-white/5 rounded-full" />
-                        <div className="relative z-10">
-                            <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-4 py-1.5 rounded-full mb-6 text-xs font-bold text-white/90 uppercase tracking-wide">
-                                <Zap style={{ width: 12, height: 12, color: '#FF5B4B' }} /> Mulai Sekarang
-                            </div>
-                            <h2 className="text-4xl sm:text-5xl font-black text-white mb-5 tracking-tight leading-tight">
-                                Siap Menyampaikan<br />Pengaduan?
-                            </h2>
-                            <p className="text-white/70 text-base mb-10 max-w-md mx-auto leading-relaxed">
-                                Bergabung bersama {s.total_pengguna > 0 ? s.total_pengguna.toLocaleString('id-ID') + ' ' : ''}warga yang telah mempercayakan aspirasinya kepada Lapor Warga.
-                            </p>
-                            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                                <Link href="/register"
-                                    className="inline-flex items-center gap-2 bg-[#E63B2E] hover:bg-[#cf3024] text-white font-bold px-8 py-4 rounded-full text-sm shadow-lg hover:-translate-y-1 transition-all">
-                                    Daftar Sekarang — Gratis <ArrowRight style={{ width: 16, height: 16 }} />
-                                </Link>
-                                <Link href="/login"
-                                    className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold px-8 py-4 rounded-full text-sm transition-all">
-                                    Masuk ke Akun
-                                </Link>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </section>
 
-            {/* ═══ FOOTER ═══ */}
-            <footer className="py-12 px-5 sm:px-8 bg-[#F8F4EA] border-t border-[#16213E]/10">
-                <div className="max-w-6xl mx-auto">
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-6 mb-8">
-                        <div className="flex items-center gap-3">
-                            <ApplicationLogo variant="horizontal" className="h-8 w-auto" />
-                        </div>
-                        <div className="flex flex-wrap items-center justify-center gap-6">
-                            {[['Fitur', '#fitur'], ['Cara Kerja', '#cara-kerja'], ['Statistik', '#statistik'], ['Masuk', '/login'], ['Daftar', '/register']].map(([l, h]) => (
-                                <a key={l} href={h} className="text-xs text-[#16213E]/65 hover:text-[#E63B2E] transition-colors font-semibold">
-                                    {l}
-                                </a>
-                            ))}
+                        {/* Bottom Copyright Bar */}
+                        <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-white/65">
+                            <div className="flex flex-wrap items-center gap-3">
+                                <a href="#faq" className="hover:text-white">Kebijakan Privasi</a>
+                                <span>•</span>
+                                <a href="#faq" className="hover:text-white">Syarat &amp; Ketentuan</a>
+                                <span>•</span>
+                                <Link href={route('pengaduan.publik')} className="hover:text-white">Pedoman Pelaporan</Link>
+                            </div>
+                            <p>© 2026 Lapor Warga. Seluruh hak cipta dilindungi.</p>
                         </div>
                     </div>
-                    <div className="border-t border-[#16213E]/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-                        <p className="text-xs text-[#16213E]/50 font-medium">© {new Date().getFullYear()} Lapor Warga. Semua hak dilindungi.</p>
-                        <div className="flex items-center gap-1.5 text-xs text-[#16213E]/50 font-medium">
-                            <Clock style={{ width: 12, height: 12 }} />
-                            <span>Respons rata-rata {s.respons}</span>
-                        </div>
-                    </div>
-                </div>
-            </footer>
-        </div>
+                </footer>
+            </div>
+        </>
     );
 }

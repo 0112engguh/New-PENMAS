@@ -7,7 +7,7 @@ export default function PengaduanRow({ data }) {
   return (
     <tr className="hover:bg-gray-50 transition-colors">
       <td className="px-5 py-4">
-        <p className="text-xs font-mono text-[#E63B2E] font-semibold mb-0.5">
+        <p className="text-xs font-mono text-[#18181B] font-semibold mb-0.5">
           {data.kode_aduan}
         </p>
         <p className="text-sm font-medium text-gray-900 line-clamp-1">
@@ -49,7 +49,7 @@ export default function PengaduanRow({ data }) {
       <td className="px-5 py-4">
         <Link
           href={`/pengaduan/${data.id}`}
-          className="p-1.5 text-gray-400 hover:text-[#16213E] hover:bg-[#F8F4EA] rounded-lg transition-colors inline-flex"
+          className="p-1.5 text-gray-400 hover:text-[#18181B] hover:bg-[#FAFAFA] rounded-lg transition-colors inline-flex"
         >
           <Eye className="w-4 h-4" />
         </Link>
