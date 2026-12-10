@@ -6,6 +6,7 @@ use App\Models\User;
 use Inertia\Inertia;
 use App\Models\Pengaduan;
 use App\Models\Notifikasi;
+use App\Models\PengaduanStatusLog;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
@@ -103,6 +104,14 @@ class PengaduanController extends Controller
             ]);
         }
 
+        PengaduanStatusLog::create([
+            'pengaduan_id'    => $pengaduan->id,
+            'user_id'         => auth()->id(),
+            'status'          => 'menunggu',
+            'keterangan'      => 'Laporan diterima oleh',
+            'instansi_tujuan' => 'SISTEM LAPOR WARGA',
+        ]);
+
         return redirect()->route('pengaduan.show', $pengaduan->id)
             ->with('success', 'Pengaduan berhasil dikirim! Kode: ' . $pengaduan->kode_aduan);
     }
@@ -113,7 +122,7 @@ class PengaduanController extends Controller
 
         $user = auth()->user();
 
-        $pengaduan->load(['user', 'petugas', 'tanggapans.user']);
+        $pengaduan->load(['user', 'petugas', 'tanggapans.user', 'statusLogs.user']);
 
         return inertia('Pengaduan/Show', [
             'pengaduan'   => $pengaduan,
@@ -149,6 +158,19 @@ class PengaduanController extends Controller
             'status'        => $status,
         ]);
 
+        PengaduanStatusLog::create([
+            'pengaduan_id'     => $pengaduan->id,
+            'user_id'          => auth()->id(),
+            'status'           => $status,
+            'keterangan'       => $status === 'ditolak'
+                ? 'Laporan ditolak oleh'
+                : ($request->petugas_id ? 'Laporan diteruskan ke petugas oleh' : 'Laporan diverifikasi oleh'),
+            'instansi_tujuan'  => $request->petugas_id
+                ? strtoupper(optional(User::find($request->petugas_id))->name ?? 'PETUGAS LAPANGAN')
+                : 'ADMIN LAPOR WARGA',
+            'komentar_petugas' => $request->catatan_admin ?: null,
+        ]);
+
         Notifikasi::create([
             'user_id' => $pengaduan->user_id,
             'judul'   => 'Status Pengaduan Diperbarui',
@@ -163,13 +185,36 @@ class PengaduanController extends Controller
     {
         $this->authorize('manage', $pengaduan);
 
-        $request->validate(['status' => 'required|in:diproses,selesai,ditolak']);
+        $request->validate([
+            'status'           => 'required|in:koordinasi,diproses,selesai,ditolak',
+            'instansi_tujuan'  => 'nullable|string|max:150',
+            'komentar_petugas' => 'nullable|string|max:1000',
+        ]);
 
-        $data = ['status' => $request->status];
+        $dbStatus = $request->status === 'koordinasi' ? 'diproses' : $request->status;
+
+        $data = ['status' => $dbStatus];
         if (auth()->user()->isPetugas() && $pengaduan->petugas_id === null) {
             $data['petugas_id'] = auth()->id();
         }
         $pengaduan->update($data);
+
+        $defaultKeterangan = match ($request->status) {
+            'koordinasi' => 'Laporan dikoordinasikan ke',
+            'diproses'   => 'Laporan sedang diproses oleh',
+            'selesai'    => 'Laporan telah diselesaikan oleh',
+            'ditolak'    => 'Laporan ditolak oleh',
+            default      => 'Status diperbarui oleh',
+        };
+
+        PengaduanStatusLog::create([
+            'pengaduan_id'     => $pengaduan->id,
+            'user_id'          => auth()->id(),
+            'status'           => $request->status,
+            'keterangan'       => $defaultKeterangan,
+            'instansi_tujuan'  => strtoupper(trim($request->instansi_tujuan ?: auth()->user()->name)),
+            'komentar_petugas' => $request->komentar_petugas ?: null,
+        ]);
 
         Notifikasi::create([
             'user_id' => $pengaduan->user_id,
@@ -178,7 +223,7 @@ class PengaduanController extends Controller
             'link'    => route('pengaduan.show', $pengaduan->id),
         ]);
 
-        return back()->with('success', 'Status berhasil diperbarui.');
+        return back()->with('success', 'Status laporan berhasil diperbarui.');
     }
 
     public function laporan(Request $request)
@@ -205,9 +250,14 @@ class PengaduanController extends Controller
 
     public function publik(Request $request)
     {
-        $pengaduans = Pengaduan::with(['user:id,name,avatar'])
+        $pengaduans = Pengaduan::with([
+                'user:id,name,avatar',
+                'petugas:id,name',
+                'statusLogs.user:id,name',
+                'tanggapans' => fn($q) => $q->with('user:id,name,avatar')->latest(),
+            ])
             ->withCount('tanggapans')
-            ->select('id', 'kode_aduan', 'judul', 'isi_laporan', 'kategori', 'status', 'foto', 'lokasi', 'tanggal_pengaduan', 'user_id', 'created_at')
+            ->select('id', 'kode_aduan', 'judul', 'isi_laporan', 'kategori', 'status', 'foto', 'lokasi', 'tanggal_pengaduan', 'user_id', 'petugas_id', 'catatan_admin', 'created_at', 'updated_at')
             ->when($request->search, fn($q) => $q->where(function ($sub) use ($request) {
                 $sub->where('judul', 'like', "%{$request->search}%")
                     ->orWhere('kode_aduan', 'like', "%{$request->search}%")

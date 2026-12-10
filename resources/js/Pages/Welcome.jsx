@@ -188,18 +188,18 @@ const STATUS_BADGE = {
 };
 
 export default function Welcome({ auth, stats = {}, recent = [] }) {
-    const [email, setEmail] = useState('');
-    const [subscribed, setSubscribed] = useState(false);
+    const [trackCode, setTrackCode] = useState('');
 
     const isLoggedIn = Boolean(auth?.user);
     const totalAduan = stats?.total ?? 0;
     const selesaiAduan = stats?.selesai ?? 0;
 
-    const handleSubscribe = (e) => {
+    const handleTrackSubmit = (e) => {
         e.preventDefault();
-        if (!email.trim()) return;
-        setSubscribed(true);
-        setEmail('');
+        const q = trackCode.trim();
+        window.location.href = q
+            ? `/pengaduan/publik?search=${encodeURIComponent(q)}`
+            : '/pengaduan/publik';
     };
 
     const previewRows = recent.length > 0 ? recent.slice(0, 2) : [
@@ -600,51 +600,75 @@ export default function Welcome({ auth, stats = {}, recent = [] }) {
                     </div>
                 </section>
 
-                {/* ─── Section 4: Split Laporan Publik Card ─── */}
+                {/* ─── Section 4: Split Alur Penanganan Card ─── */}
                 <section className="max-w-[1360px] mx-auto px-5 sm:px-9 py-20 lg:py-24">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                        {/* Left Visual Card with Live Preview Overlay */}
+                        {/* Left Visual Card: 3-Step Flow */}
                         <div className="lg:col-span-6 relative rounded-[32px] overflow-hidden bg-gradient-to-br from-[#FCDCC3] via-[#FA5C46]/20 to-[#CCE6D0] min-h-[380px] sm:min-h-[440px] p-7 sm:p-9 flex flex-col justify-between border border-[#43240F]/10">
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
                                     <span className="text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-1.5 rounded-full bg-white/90 text-[#43240F]">
-                                        ADUAN TERBARU WARGA
+                                        3 LANGKAH MUDAH
                                     </span>
                                     <span className="text-xs font-bold text-[#43240F]/70">
-                                        {selesaiAduan > 0 ? `${selesaiAduan} Tuntas` : 'Real-Time'}
+                                        Respons &lt; 24 Jam
                                     </span>
                                 </div>
 
-                                {previewRows.map((row) => {
-                                    const badge = STATUS_BADGE[row.status] ?? STATUS_BADGE.menunggu;
-                                    return (
-                                        <div
-                                            key={row.kode_aduan}
-                                            className="bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-sm border border-white flex items-center justify-between gap-3"
-                                        >
-                                            <div className="min-w-0">
-                                                <p className="text-[11px] font-bold text-[#43240F]/55">{row.kode_aduan}</p>
-                                                <p className="text-sm font-bold text-[#43240F] truncate">{row.judul}</p>
-                                            </div>
-                                            <span className={`text-[11px] font-extrabold px-3 py-1 rounded-full shrink-0 ${badge.cls}`}>
-                                                {badge.label}
+                                {[
+                                    {
+                                        step: '01',
+                                        title: 'Kirim Laporan & Bukti Foto',
+                                        desc: 'Lampirkan detail permasalahan beserta titik lokasi kejadian.',
+                                        badge: 'Pelaporan',
+                                        badgeCls: 'bg-[#FCDCC3] text-[#43240F]',
+                                    },
+                                    {
+                                        step: '02',
+                                        title: 'Verifikasi & Koordinasi Unit',
+                                        desc: 'Petugas memvalidasi aduan dan meneruskan ke instansi terkait.',
+                                        badge: 'Koordinasi',
+                                        badgeCls: 'bg-violet-100 text-violet-800',
+                                    },
+                                    {
+                                        step: '03',
+                                        title: 'Tindak Lanjut Hingga Tuntas',
+                                        desc: 'Pantau riwayat status dan komentar petugas secara terbuka.',
+                                        badge: 'Selesai',
+                                        badgeCls: 'bg-[#DDF146] text-[#43240F]',
+                                    },
+                                ].map((flow) => (
+                                    <div
+                                        key={flow.step}
+                                        className="bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-sm border border-white flex items-center justify-between gap-3"
+                                    >
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <span className="w-8 h-8 rounded-full bg-[#43240F] text-[#DDF146] text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                                                {flow.step}
                                             </span>
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-bold text-[#43240F] truncate">{flow.title}</p>
+                                                <p className="text-[11px] text-[#43240F]/65 truncate">{flow.desc}</p>
+                                            </div>
                                         </div>
-                                    );
-                                })}
+                                        <span className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0 ${flow.badgeCls}`}>
+                                            {flow.badge}
+                                        </span>
+                                    </div>
+                                ))}
                             </div>
 
                             {/* Bottom-left white overlay pill matching reference */}
                             <div className="inline-flex items-center gap-3 bg-white rounded-full px-4 py-2.5 shadow-md self-start mt-4">
                                 <span className="w-8 h-8 rounded-full bg-[#FA5C46] text-white flex items-center justify-center shrink-0">
-                                    <MapPin className="w-4 h-4" aria-hidden="true" />
+                                    <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                                 </span>
                                 <div className="pr-2">
                                     <p className="text-xs font-extrabold leading-tight text-[#43240F]">
-                                        Pantau Laporan Publik
+                                        Penanganan Terstruktur
                                     </p>
                                     <p className="text-[11px] text-[#43240F]/65 leading-tight">
-                                        Transparansi penanganan wilayah sekitar
+                                        Dari laporan masuk hingga selesai ditangani
                                     </p>
                                 </div>
                             </div>
@@ -656,24 +680,24 @@ export default function Welcome({ auth, stats = {}, recent = [] }) {
                             <div className="absolute -bottom-10 -right-10 w-40 h-40 rounded-full border border-[#FBF6EC]/15" aria-hidden="true" />
 
                             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#E8D5B7] mb-3">
-                                LAPORAN PUBLIK
+                                ALUR PENANGANAN
                             </p>
                             <h2 className="text-4xl sm:text-5xl font-extrabold leading-[1.06] tracking-tight mb-5">
-                                Perubahan nyata
+                                Setiap suara
                                 <br />
-                                <span className="font-serif-italic font-normal">dimulai dari laporanmu.</span>
+                                <span className="font-serif-italic font-normal">ditindaklanjuti.</span>
                             </h2>
                             <p className="text-sm sm:text-base text-[#FBF6EC]/75 leading-relaxed mb-8 max-w-md">
-                                Setiap aduan yang masuk tercatat rapi dengan kode unik, dapat dipantau secara terbuka, dan menjadi dasar perbaikan fasilitas bersama.
+                                Mulai dari pelaporan hingga koordinasi lintas unit, setiap tahapan tercatat rapi agar warga dapat memantau progres penanganannya kapan saja.
                             </p>
 
                             <div>
                                 <Link
-                                    href={route('pengaduan.publik')}
+                                    href={isLoggedIn ? route('pengaduan.create') : route('login')}
                                     className="inline-flex items-center gap-2.5 bg-[#FA5C46] text-white text-sm font-bold px-6 py-3.5 rounded-full hover:bg-[#E54B35] transition-colors shadow-sm"
                                 >
                                     <span className="w-2 h-2 rounded-full bg-white" aria-hidden="true" />
-                                    <span>Lihat Semua Aduan</span>
+                                    <span>Buat Pengaduan Sekarang</span>
                                 </Link>
                             </div>
                         </div>
@@ -732,50 +756,47 @@ export default function Welcome({ auth, stats = {}, recent = [] }) {
                     </div>
                 </section>
 
-                {/* ─── Section 6: Olive Green Newsletter + Footer ─── */}
+                {/* ─── Section 6: Olive Green Track Aduan + Footer ─── */}
                 <footer className="bg-[#4E5D1A] text-[#FBF6EC] pt-20 pb-10">
                     <div className="max-w-[1360px] mx-auto px-5 sm:px-9">
-                        {/* Top Newsletter Row */}
+                        {/* Top Track Report Row */}
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-16 border-b border-white/15">
                             <div className="lg:col-span-6">
                                 <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#DDF146] mb-3">
-                                    TETAP TERHUBUNG
+                                    LACAK PENGADUAN
                                 </p>
                                 <h2 className="text-4xl sm:text-5xl font-extrabold leading-[1.06] tracking-tight mb-4">
-                                    Kabar perbaikan.
+                                    Cek kode aduan.
                                     <br />
-                                    Progres nyata. <span className="font-serif-italic font-normal">Langsung</span>
+                                    Pantau progres <span className="font-serif-italic font-normal">secara</span>
                                     <br />
-                                    <span className="font-serif-italic font-normal">ke email Anda.</span>
+                                    <span className="font-serif-italic font-normal">langsung.</span>
                                 </h2>
                                 <p className="text-sm sm:text-base text-white/80 max-w-md leading-relaxed">
-                                    Daftarkan email untuk mendapatkan ringkasan laporan lingkungan dan pembaruan layanan publik.
+                                    Masukkan kode aduan atau kata kunci laporan untuk melihat status penanganan terbaru di portal publik.
                                 </p>
                             </div>
 
                             <div className="lg:col-span-6 lg:pl-8">
-                                <form onSubmit={handleSubscribe} className="flex items-center bg-white/12 border border-white/15 rounded-full p-1.5 max-w-md">
-                                    <label htmlFor="newsletter-email" className="sr-only">Alamat Email</label>
+                                <form onSubmit={handleTrackSubmit} className="flex items-center bg-white/12 border border-white/15 rounded-full p-1.5 max-w-md">
+                                    <label htmlFor="track-kode-input" className="sr-only">Kode Aduan</label>
                                     <input
-                                        id="newsletter-email"
-                                        type="email"
-                                        required
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        placeholder="Masukkan email Anda..."
+                                        id="track-kode-input"
+                                        type="text"
+                                        value={trackCode}
+                                        onChange={(e) => setTrackCode(e.target.value)}
+                                        placeholder="Cari kode aduan (mis. ADU20260001)..."
                                         className="flex-1 bg-transparent border-0 text-xs sm:text-sm text-white placeholder:text-white/60 focus:ring-0 px-4 py-2"
                                     />
                                     <button
                                         type="submit"
                                         className="inline-flex items-center gap-1.5 bg-[#DDF146] text-[#43240F] text-xs font-extrabold px-5 py-2.5 rounded-full hover:bg-[#cce035] transition-colors shrink-0"
                                     >
-                                        <span>{subscribed ? 'Terdaftar!' : 'Daftar Sekarang'}</span>
+                                        <span>Lacak Aduan</span>
                                     </button>
                                 </form>
                                 <p className="text-[11px] text-white/65 mt-2.5 pl-2">
-                                    {subscribed
-                                        ? 'Terima kasih! Pembaruan laporan akan dikirimkan ke email Anda.'
-                                        : 'Tanpa spam. Berhenti berlangganan kapan saja.'}
+                                    Terhubung langsung dengan data pengaduan publik Lapor Warga.
                                 </p>
                             </div>
                         </div>
@@ -790,37 +811,38 @@ export default function Welcome({ auth, stats = {}, recent = [] }) {
                                 <p className="text-xs text-white/75 leading-relaxed max-w-xs mb-2">
                                     Kanal resmi aspirasi dan pengaduan masyarakat yang cepat, terukur, dan transparan.
                                 </p>
-                                <p className="text-xs font-semibold text-[#DDF146]">halo@laporwarga.id</p>
+                                <p className="text-xs font-semibold text-[#DDF146]">
+                                    {totalAduan > 0 ? `${totalAduan} laporan tercatat di sistem` : 'Layanan aktif 24/7'}
+                                </p>
                             </div>
 
                             <div className="lg:col-span-2">
                                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-white/60 mb-3">Jelajahi</h3>
                                 <ul className="space-y-2 text-xs text-white/85 font-medium">
-                                    <li><a href="#kategori" className="hover:text-[#DDF146]">Kategori</a></li>
+                                    <li><a href="#kategori" className="hover:text-[#DDF146]">Aduan Terbaru</a></li>
                                     <li><a href="#keunggulan" className="hover:text-[#DDF146]">Keunggulan</a></li>
                                     <li><a href="#faq" className="hover:text-[#DDF146]">FAQ</a></li>
                                     <li><Link href={route('pengaduan.publik')} className="hover:text-[#DDF146]">Laporan Publik</Link></li>
-                                    <li><Link href={route('login')} className="hover:text-[#DDF146]">Masuk / Daftar</Link></li>
                                 </ul>
                             </div>
 
                             <div className="lg:col-span-2">
-                                <h3 className="text-xs font-extrabold uppercase tracking-wider text-white/60 mb-3">Terhubung</h3>
+                                <h3 className="text-xs font-extrabold uppercase tracking-wider text-white/60 mb-3">Layanan</h3>
                                 <ul className="space-y-2 text-xs text-white/85 font-medium">
                                     <li>
-                                        <a href="#kategori" className="inline-flex items-center gap-2 hover:text-[#DDF146]">
-                                            <Instagram className="w-3.5 h-3.5" aria-hidden="true" /> Instagram
-                                        </a>
+                                        <Link href={isLoggedIn ? route('pengaduan.create') : route('login')} className="hover:text-[#DDF146]">
+                                            Buat Pengaduan
+                                        </Link>
                                     </li>
                                     <li>
-                                        <a href="#keunggulan" className="inline-flex items-center gap-2 hover:text-[#DDF146]">
-                                            <Globe className="w-3.5 h-3.5" aria-hidden="true" /> Portal Publik
-                                        </a>
+                                        <Link href={isLoggedIn ? route('dashboard') : route('login')} className="hover:text-[#DDF146]">
+                                            {isLoggedIn ? 'Dashboard' : 'Masuk Akun'}
+                                        </Link>
                                     </li>
                                     <li>
-                                        <a href="#faq" className="inline-flex items-center gap-2 hover:text-[#DDF146]">
-                                            <Youtube className="w-3.5 h-3.5" aria-hidden="true" /> Panduan Video
-                                        </a>
+                                        <Link href={route('register')} className="hover:text-[#DDF146]">
+                                            Daftar Warga
+                                        </Link>
                                     </li>
                                 </ul>
                             </div>
@@ -844,11 +866,11 @@ export default function Welcome({ auth, stats = {}, recent = [] }) {
                         {/* Bottom Copyright Bar */}
                         <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-white/65">
                             <div className="flex flex-wrap items-center gap-3">
-                                <a href="#faq" className="hover:text-white">Kebijakan Privasi</a>
+                                <a href="#keunggulan" className="hover:text-white">Tentang Layanan</a>
                                 <span>•</span>
-                                <a href="#faq" className="hover:text-white">Syarat &amp; Ketentuan</a>
+                                <a href="#faq" className="hover:text-white">Pertanyaan Umum</a>
                                 <span>•</span>
-                                <Link href={route('pengaduan.publik')} className="hover:text-white">Pedoman Pelaporan</Link>
+                                <Link href={route('pengaduan.publik')} className="hover:text-white">Portal Publik</Link>
                             </div>
                             <p>© 2026 Lapor Warga. Seluruh hak cipta dilindungi.</p>
                         </div>

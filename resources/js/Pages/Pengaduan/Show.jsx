@@ -10,6 +10,9 @@ import {
 import Lightbox from '@/Components/Lightbox';
 import GlassConfirmModal from '@/Components/GlassConfirmModal';
 import TanggapanBubble from '@/Components/TanggapanBubble';
+import ReportStatusTimeline from '@/Components/pengaduan/ReportStatusTimeline';
+import { Button } from '@/Components/ui/button';
+import { Input } from '@/Components/ui/input';
 
 const STATUS_STYLES = {
     menunggu: { bg: 'bg-yellow-100', text: 'text-yellow-800', border: 'border-yellow-200', label: 'Menunggu', icon: Clock },
@@ -30,6 +33,13 @@ export default function Show({ pengaduan, petugasList }) {
 
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [nextStatus, setNextStatus] = useState(null);
+
+    const [statusForm, setStatusForm] = useState({
+        status: pengaduan.status === 'menunggu' ? 'koordinasi' : (pengaduan.status === 'ditolak' ? 'diproses' : pengaduan.status),
+        instansi_tujuan: '',
+        komentar_petugas: '',
+    });
+    const [updatingStatus, setUpdatingStatus] = useState(false);
 
     const [verifyEditing, setVerifyEditing] = useState(false);
     const [verifying, setVerifying] = useState(false);
@@ -61,6 +71,22 @@ export default function Show({ pengaduan, petugasList }) {
                 }
             }
         );
+    };
+
+    const submitStatusTimeline = (e) => {
+        e.preventDefault();
+        setUpdatingStatus(true);
+        router.post(`/pengaduan/${pengaduan.id}/status`, statusForm, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setStatusForm((prev) => ({
+                    ...prev,
+                    instansi_tujuan: '',
+                    komentar_petugas: '',
+                }));
+            },
+            onFinish: () => setUpdatingStatus(false),
+        });
     };
 
     const canVerify = user.role === 'admin'
@@ -207,6 +233,160 @@ export default function Show({ pengaduan, petugasList }) {
                     </div>
                 </div>
 
+                {/* Status Laporan (Timeline + Perbarui/Koordinasi Status + Tanggapan) */}
+                <ReportStatusTimeline
+                    pengaduan={pengaduan}
+                    statusLogs={pengaduan.status_logs ?? []}
+                    showTanggapansInTimeline={false}
+                >
+                    {/* Form Update / Koordinasi Status untuk Admin & Petugas */}
+                    {canManageStatus && (
+                        <div className="border-t border-[#43240F]/10 bg-[#FBF6EC]/45 p-6">
+                            <h3 className="text-sm font-bold text-[#43240F] mb-4 flex items-center gap-2">
+                                <ShieldCheck className="w-4 h-4 text-[#FA5C46]" />
+                                Perbarui atau Koordinasikan Status Laporan
+                            </h3>
+                            <form onSubmit={submitStatusTimeline} className="space-y-4">
+                                <div className="grid sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label htmlFor="timeline_status" className="block text-xs font-medium text-[#43240F]/65 mb-1">
+                                            Status Baru
+                                        </label>
+                                        <select
+                                            id="timeline_status"
+                                            value={statusForm.status}
+                                            onChange={(e) => setStatusForm((s) => ({ ...s, status: e.target.value }))}
+                                            className="w-full h-9 text-xs rounded-lg border border-[#43240F]/15 bg-white text-[#43240F] focus:border-[#43240F] focus:ring-[#43240F]/20"
+                                        >
+                                            <option value="koordinasi">Koordinasi (Teruskan ke Instansi)</option>
+                                            <option value="diproses">Diproses (Sedang Ditangani)</option>
+                                            <option value="selesai">Selesai (Tuntas)</option>
+                                            <option value="ditolak">Ditolak</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label htmlFor="instansi_tujuan" className="block text-xs font-medium text-[#43240F]/65 mb-1">
+                                            Instansi / Unit Tujuan
+                                        </label>
+                                        <Input
+                                            id="instansi_tujuan"
+                                            value={statusForm.instansi_tujuan}
+                                            onChange={(e) => setStatusForm((s) => ({ ...s, instansi_tujuan: e.target.value }))}
+                                            placeholder="Contoh: DINAS LINGKUNGAN HIDUP"
+                                        />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label htmlFor="komentar_petugas" className="block text-xs font-medium text-[#43240F]/65 mb-1">
+                                        Komentar Petugas <span className="text-[#43240F]/45 font-normal">(opsional, tampil di timeline)</span>
+                                    </label>
+                                    <textarea
+                                        id="komentar_petugas"
+                                        rows={2}
+                                        value={statusForm.komentar_petugas}
+                                        onChange={(e) => setStatusForm((s) => ({ ...s, komentar_petugas: e.target.value }))}
+                                        placeholder="Contoh: Mohon bantuan koordinasi karena lokasi berada di area publik..."
+                                        className="w-full text-xs rounded-lg border border-[#43240F]/15 bg-white text-[#43240F] focus:border-[#43240F] focus:ring-[#43240F]/20 resize-none"
+                                    />
+                                </div>
+                                <div className="flex justify-end">
+                                    <Button type="submit" disabled={updatingStatus} size="sm">
+                                        {updatingStatus ? 'Menyimpan...' : 'Simpan Riwayat Status'}
+                                    </Button>
+                                </div>
+                            </form>
+                        </div>
+                    )}
+
+                    {/* Tanggapan terintegrasi di dalam Status Laporan */}
+                    <div className="border-t border-[#43240F]/10 p-6">
+                        <h3 className="text-sm font-bold text-[#43240F] mb-4">
+                            Tanggapan ({pengaduan.tanggapans?.length || 0})
+                        </h3>
+
+                        {pengaduan.tanggapans?.length > 0 ? (
+                            <div className="space-y-4 mb-6">
+                                {pengaduan.tanggapans.map(t => (
+                                    <TanggapanBubble
+                                        key={t.id}
+                                        t={t}
+                                        currentUserId={user.id}
+                                        onDelete={(id) => router.delete(`/tanggapan/${id}`)}
+                                        onLightbox={setLightbox}
+                                    />
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="text-xs text-[#43240F]/55 mb-5">
+                                Belum ada tanggapan pada laporan ini.
+                            </p>
+                        )}
+
+                        {pengaduan.status !== 'ditolak' && (
+                            <>
+                                {preview && (
+                                    <div className="mb-2 relative w-24">
+                                        <img src={preview} alt="Pratinjau lampiran" className="rounded-lg border border-[#43240F]/15" />
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setFile(null);
+                                                setPreview(null);
+                                            }}
+                                            aria-label="Hapus lampiran"
+                                            className="absolute top-1 right-1 bg-[#43240F]/75 text-white rounded-full p-1 hover:bg-[#43240F]"
+                                        >
+                                            <X className="w-3 h-3" />
+                                        </button>
+                                    </div>
+                                )}
+
+                                <form onSubmit={handleSend} className="flex items-center gap-2 bg-[#FBF6EC]/70 border border-[#43240F]/15 rounded-xl p-2 focus-within:border-[#43240F] transition-colors">
+                                    <input
+                                        type="file"
+                                        accept="image/*,.pdf"
+                                        ref={fileRef}
+                                        className="hidden"
+                                        onChange={(e) => {
+                                            const f = e.target.files[0];
+                                            if (!f) return;
+
+                                            setFile(f);
+                                            setPreview(URL.createObjectURL(f));
+                                        }}
+                                    />
+
+                                    <button
+                                        type="button"
+                                        onClick={() => fileRef.current.click()}
+                                        aria-label="Lampirkan gambar atau PDF"
+                                        className="p-2 text-[#43240F]/55 hover:text-[#43240F] transition-colors"
+                                    >
+                                        <ImagePlus className="w-5 h-5" />
+                                    </button>
+
+                                    <textarea
+                                        value={text}
+                                        onChange={e => setText(e.target.value)}
+                                        placeholder="Tulis tanggapan..."
+                                        rows={1}
+                                        className="flex-1 bg-transparent resize-none outline-none text-sm text-[#43240F] placeholder:text-[#43240F]/45"
+                                    />
+
+                                    <button
+                                        type="submit"
+                                        disabled={sending}
+                                        aria-label="Kirim tanggapan"
+                                        className="p-2 bg-[#43240F] hover:bg-[#5A3217] text-[#FBF6EC] rounded-lg transition-colors disabled:opacity-60"
+                                    >
+                                        {sending ? '...' : <Send className="w-4 h-4" />}
+                                    </button>
+                                </form>
+                            </>
+                        )}
+                    </div>
+                </ReportStatusTimeline>
+
                 {canVerify && (
                     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                         <div className="flex items-center justify-between gap-3 mb-4">
@@ -319,84 +499,6 @@ export default function Show({ pengaduan, petugasList }) {
                         )}
                     </div>
                 )}
-
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                    <h3 className="font-semibold mb-4">
-                        Tanggapan ({pengaduan.tanggapans?.length || 0})
-                    </h3>
-
-                    <div className="space-y-4 mb-6">
-                        {pengaduan.tanggapans?.map(t => (
-                            <TanggapanBubble
-                                key={t.id}
-                                t={t}
-                                currentUserId={user.id}
-                                onDelete={(id) => router.delete(`/tanggapan/${id}`)}
-                                onLightbox={setLightbox}
-                            />
-                        ))}
-                    </div>
-
-                    {pengaduan.status !== 'ditolak' && (
-                        <>
-                            {preview && (
-                                <div className="mb-2 relative w-24">
-                                    <img src={preview} className="rounded-lg" />
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setFile(null);
-                                            setPreview(null);
-                                        }}
-                                        className="absolute top-1 right-1 bg-black/50 text-white rounded-full p-1"
-                                    >
-                                        <X className="w-3 h-3" />
-                                    </button>
-                                </div>
-                            )}
-
-                            <form onSubmit={handleSend} className="flex items-center gap-2 bg-gray-50 border rounded-xl p-2">
-
-                                <input
-                                    type="file"
-                                    accept="image/*,.pdf"
-                                    ref={fileRef}
-                                    className="hidden"
-                                    onChange={(e) => {
-                                        const f = e.target.files[0];
-                                        if (!f) return;
-
-                                        setFile(f);
-                                        setPreview(URL.createObjectURL(f));
-                                    }}
-                                />
-
-                                <button
-                                    type="button"
-                                    onClick={() => fileRef.current.click()}
-                                    className="p-2 text-gray-500 hover:text-[#18181B]"
-                                >
-                                    <ImagePlus className="w-5 h-5" />
-                                </button>
-
-                                <textarea
-                                    value={text}
-                                    onChange={e => setText(e.target.value)}
-                                    placeholder="Tulis tanggapan..."
-                                    className="flex-1 bg-transparent resize-none outline-none text-sm"
-                                />
-
-                                <button
-                                    type="submit"
-                                    disabled={sending}
-                                    className="p-2 bg-[#18181B] hover:bg-[#27272A] text-white rounded-lg transition-colors"
-                                >
-                                    {sending ? '...' : <Send className="w-4 h-4" />}
-                                </button>
-                            </form>
-                        </>
-                    )}
-                </div>
             </div>
         </AppLayout>
     );

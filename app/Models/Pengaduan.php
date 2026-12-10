@@ -38,6 +38,11 @@ class Pengaduan extends Model
         return $this->hasMany(Tanggapan::class);
     }
 
+    public function statusLogs()
+    {
+        return $this->hasMany(PengaduanStatusLog::class)->latest();
+    }
+
     public static function generateKode(int $offset = 0): string
     {
         $prefix = 'ADU';
